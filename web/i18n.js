@@ -91,7 +91,10 @@ const TRANSLATIONS = {
     "primaryLicense": "Publié sous licence ",
     "alternativeLicense": "Également disponible sous licence ",
     "alertInactive": "Le service du runner est inactif lors du dernier relevé.",
-    "alertConnection": "Un incident de connexion a été observé lors du dernier relevé."
+    "alertConnection": "Un incident de connexion a été observé lors du dernier relevé.",
+    "chooseRunner": "Runner à afficher",
+    "noRunner": "Aucun runner détecté.",
+    "waitingRunner": "En attente de la première collecte du runner sélectionné."
   },
   "en": {
     "contribution": "DISTRIBUTED CONTRIBUTION",
@@ -184,7 +187,10 @@ const TRANSLATIONS = {
     "primaryLicense": "Released under the ",
     "alternativeLicense": "Also available under the ",
     "alertInactive": "The runner service was inactive at the last collection.",
-    "alertConnection": "A connection incident was observed at the last collection."
+    "alertConnection": "A connection incident was observed at the last collection.",
+    "chooseRunner": "Runner to display",
+    "noRunner": "No runner detected.",
+    "waitingRunner": "Waiting for the selected runner’s first collection."
   },
   "de": {
     "contribution": "VERTEILTER BEITRAG",
@@ -277,7 +283,10 @@ const TRANSLATIONS = {
     "primaryLicense": "Veröffentlicht unter der Lizenz ",
     "alternativeLicense": "Auch verfügbar unter der Lizenz ",
     "alertInactive": "Der Runner-Dienst war bei der letzten Erfassung inaktiv.",
-    "alertConnection": "Bei der letzten Erfassung wurde eine Verbindungsstörung beobachtet."
+    "alertConnection": "Bei der letzten Erfassung wurde eine Verbindungsstörung beobachtet.",
+    "chooseRunner": "Runner auswählen",
+    "noRunner": "Kein Runner erkannt.",
+    "waitingRunner": "Erste Datenerfassung des ausgewählten Runners ausstehend."
   },
   "it": {
     "contribution": "CONTRIBUTO DISTRIBUITO",
@@ -370,7 +379,10 @@ const TRANSLATIONS = {
     "primaryLicense": "Pubblicato con licenza ",
     "alternativeLicense": "Disponibile anche con licenza ",
     "alertInactive": "Il servizio del runner era inattivo all’ultima rilevazione.",
-    "alertConnection": "È stato osservato un problema di connessione all’ultima rilevazione."
+    "alertConnection": "È stato osservato un problema di connessione all’ultima rilevazione.",
+    "chooseRunner": "Runner da visualizzare",
+    "noRunner": "Nessun runner rilevato.",
+    "waitingRunner": "In attesa della prima raccolta del runner selezionato."
   },
   "es": {
     "contribution": "CONTRIBUCIÓN DISTRIBUIDA",
@@ -463,6 +475,9 @@ const TRANSLATIONS = {
     "primaryLicense": "Publicado bajo la licencia ",
     "alternativeLicense": "También disponible bajo la licencia ",
     "alertInactive": "El servicio del runner estaba inactivo en la última recopilación.",
-    "alertConnection": "Se observó un problema de conexión en la última recopilación."
+    "alertConnection": "Se observó un problema de conexión en la última recopilación.",
+    "chooseRunner": "Runner que mostrar",
+    "noRunner": "No se ha detectado ningún runner.",
+    "waitingRunner": "A la espera de la primera recopilación del runner seleccionado."
   }
 };

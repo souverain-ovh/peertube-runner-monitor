@@ -58,6 +58,7 @@ contre une compromission entre deux collectes du même moniteur.
 - Vérifier le refus des connexions IP et des écritures hors répertoires autorisés.
 - Vérifier que la désinstallation ne touche jamais au runner.
 - Tester la rotation des journaux, les sauvegardes et la restauration.
-- L'interface multi-runner et le packaging ne sont pas encore implémentés.
+- Le sélecteur multi-runner est implémenté ; le provisionnement des index,
+  des répertoires et des unités ainsi que le packaging restent à valider.
 
 Le timer reste horaire, avec une collecte deux minutes après le démarrage.

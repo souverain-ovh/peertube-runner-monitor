@@ -15,6 +15,7 @@
     let fmt, fmtDay, fmtTime, integer;
     const keyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
     let data = null, page = 1, busy = false, failure = '';
+    let runners = [], selected = '', indexLoaded = false;
     const label = type => tr(type);
     function applyLanguage() {
         const locale = { fr: 'fr-FR', en: 'en-GB', de: 'de-DE', it: 'it-IT', es: 'es-ES' }[lang];
@@ -66,9 +67,11 @@
     function status() {
         const notice = $('notice');
         if (!data) {
-            notice.hidden = !failure;
+            notice.hidden = false;
             if (failure)
                 set('notice', tr('refreshFail', { reason: failure === 'json' ? tr('badJson') : failure === 'network' ? tr('network') : failure }), 'bad');
+            else
+                set('notice', tr(indexLoaded ? (runners.length ? 'waitingRunner' : 'noRunner') : 'loading'), 'warn');
             return;
         }
         const age = Date.now() - Date.parse(data.collected_at), stale = age > STALE_MS || age < -60000 || !!failure;
@@ -220,20 +223,73 @@
         chart();
         history();
     }
+    function validateIndex(index) {
+        if (!index || index.schema_version !== 1 || !Array.isArray(index.runners) || index.runners.length > 1000)
+            throw new Error('json');
+        const seen = new Set();
+        for (const runner of index.runners) {
+            if (!runner || typeof runner.id !== 'string' || !/^peertube_remote_runner(?:__\d+)?$/.test(runner.id) || seen.has(runner.id) || typeof runner.instance !== 'string')
+                throw new Error('json');
+            let url;
+            try { url = new URL(runner.instance); } catch { throw new Error('json'); }
+            if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash)
+                throw new Error('json');
+            seen.add(runner.id);
+        }
+        return index.runners;
+    }
+    function clearDashboard() {
+        data = null;
+        page = 1;
+        $('dashboard').hidden = true;
+        $('instance').removeAttribute('href');
+        $('instance').textContent = '—';
+        set('hostname', '—');
+        $('period').value = 'all';
+        $('type').replaceChildren(new Option(tr('allTypes'), 'all'));
+        for (const id of ['rows', 'chart', 'types'])
+            $(id).replaceChildren();
+        $('export').disabled = true;
+    }
+    function updateIndex(next) {
+        const old = runners.find(r => r.id === selected);
+        runners = next;
+        indexLoaded = true;
+        if (!runners.some(r => r.id === selected))
+            selected = runners[0]?.id || '';
+        const current = runners.find(r => r.id === selected);
+        if (!old || !current || old.id !== current.id || old.instance !== current.instance)
+            clearDashboard();
+        const select = $('runner-select');
+        select.replaceChildren(...runners.map(r => new Option(`${r.id} — ${r.instance}`, r.id)));
+        select.value = selected;
+        $('runner-choice').hidden = runners.length < 2;
+        return current;
+    }
+    async function fetchJSON(path) {
+        const response = await fetch(path, { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(15000) });
+        if (!response.ok)
+            throw new Error(`HTTP ${response.status}`);
+        return response.json();
+    }
     async function refresh() {
         if (busy)
             return;
         busy = true;
+        $('runner-select').disabled = true;
         try {
-            const response = await fetch('monitor.json', { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(15000) });
-            if (!response.ok)
-                throw new Error(`HTTP ${response.status}`);
-            const next = await response.json();
-            if (!valid(next))
+            const current = updateIndex(validateIndex(await fetchJSON('runners.json')));
+            failure = '';
+            if (!current) {
+                status();
+                return;
+            }
+            const next = await fetchJSON(`runners/${current.id}/monitor.json`);
+            if (!valid(next) || next.unit !== current.id + '.service' || next.instance !== current.instance)
                 throw new Error('json');
             data = next;
-            failure = '';
             render();
+            $('dashboard').hidden = false;
         }
         catch (e) {
             failure = e.message === 'json' || /^HTTP [0-9]+$/.test(e.message) ? e.message : 'network';
@@ -241,13 +297,14 @@
         }
         finally {
             busy = false;
+            $('runner-select').disabled = false;
             scheduleRefresh();
         }
     }
     function scheduleRefresh() {
         clearTimeout(refreshTimer);
         const next = data ? Date.parse(data.collected_at) + HOUR_MS + 90000 : 0;
-        const delay = failure || next <= Date.now() ? RETRY_MS : Math.min(HOUR_MS, Math.max(1000, next - Date.now()));
+        const delay = indexLoaded && !runners.length && !failure ? HOUR_MS : failure || next <= Date.now() ? RETRY_MS : Math.min(HOUR_MS, Math.max(1000, next - Date.now()));
         refreshTimer = setTimeout(refresh, delay);
     }
     function csv() {
@@ -257,7 +314,7 @@
         const blob = new Blob(['\ufeff' + lines.map(r => r.map(quote).join(';')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
         const url = URL.createObjectURL(blob), a = el('a');
         a.href = url;
-        a.download = `peertube-contributions-${dayKey(new Date())}.csv`;
+        a.download = `peertube-contributions-${selected}-${dayKey(new Date())}.csv`;
         document.body.append(a);
         a.click();
         a.remove();
@@ -268,6 +325,13 @@
     }
     catch (e) { } applyLanguage(); });
     applyLanguage();
+    $('runner-select').addEventListener('change', () => {
+        selected = $('runner-select').value;
+        clearDashboard();
+        failure = '';
+        status();
+        refresh();
+    });
     $('period').addEventListener('change', () => { page = 1; history(); });
     $('type').addEventListener('change', () => { page = 1; history(); });
     $('prev').addEventListener('click', () => { page--; history(); });

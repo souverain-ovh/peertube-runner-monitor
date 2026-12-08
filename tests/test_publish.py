@@ -22,6 +22,7 @@ class PublishTests(unittest.TestCase):
             self.assertEqual((private / 'state.json').stat().st_mode & 0o777, 0o600)
             self.assertEqual((public / 'monitor.json').stat().st_mode & 0o777, 0o640)
             self.assertEqual(c.load_json(public / 'monitor.json')['totals']['finished_jobs'], 1)
+            self.assertEqual(c.load_json(public / 'monitor.json')['unit'], CONFIG['unit'])
 
     def test_overlapping_dirs_rejected(self):
         with tempfile.TemporaryDirectory() as root:

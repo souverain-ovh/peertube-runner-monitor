@@ -33,3 +33,21 @@ class DiscoveryTests(unittest.TestCase):
         ]):
             with self.assertRaises(ValueError):
                 discover.discover()
+
+    def test_manifest(self):
+        configs = [{'unit': 'peertube_remote_runner__2.service', 'instance': 'https://video.example.net'},
+                   {'unit': 'peertube_remote_runner.service', 'instance': 'https://video.example.org'}]
+        self.assertEqual(discover.manifest(configs), {'schema_version': 1, 'runners': [
+            {'id': 'peertube_remote_runner', 'instance': 'https://video.example.org'},
+            {'id': 'peertube_remote_runner__2', 'instance': 'https://video.example.net'},
+        ]})
+        self.assertEqual(discover.manifest([])['runners'], [])
+
+    def test_manifest_rejects_duplicate(self):
+        config = {'unit': 'peertube_remote_runner.service', 'instance': 'https://video.example.org'}
+        with self.assertRaises(ValueError):
+            discover.manifest([config, config])
+
+    def test_manifest_rejects_invalid_id(self):
+        with self.assertRaises(ValueError):
+            discover.manifest([{'unit': '../other.service', 'instance': 'https://video.example.org'}])

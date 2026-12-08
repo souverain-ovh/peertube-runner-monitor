@@ -44,3 +44,9 @@ footer{border-top:1px solid var(--line);padding-top:1rem}
 .history td.video-id{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .history td.video-id a{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .history td.video-id a:focus-visible{outline-offset:-2px}
+
+/* Sélection locale : uniquement lorsque plusieurs runners sont disponibles. */
+.runner-choice{margin-bottom:1rem}
+.runner-choice label{max-width:100%;width:fit-content}
+.runner-choice select{max-width:100%;width:100%}
+#runner-choice[hidden],#dashboard[hidden]{display:none!important}

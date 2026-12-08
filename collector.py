@@ -241,6 +241,7 @@ def collect(directory, config):
             history_since = iso(ordered[0]['us'])
         data = snapshot(ordered, service_status(config['unit']), now,
                         config['instance'], history_since)
+        data['unit'] = config['unit']
         if old and not {j['id'] for j in old['jobs']} <= {j['id'] for j in data['jobs']}:
             raise ValueError('Previously observed jobs missing; refusing to replace history')
         atomic_json(state_path, {
