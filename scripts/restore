@@ -1,0 +1,8 @@
+#!/bin/bash
+source _common.sh
+source /usr/share/yunohost/helpers
+prm_assert_paths
+ynh_restore_everything
+# Restored sources are part of install_dir; no network or fresh source copy.
+prm_configure
+prm_start_timers

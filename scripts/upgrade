@@ -1,0 +1,9 @@
+#!/bin/bash
+source _common.sh
+source /usr/share/yunohost/helpers
+prm_assert_paths
+ynh_script_progression "Updating monitor only..."
+prm_stop_timers
+prm_copy_sources
+prm_configure
+prm_start_timers

@@ -1,0 +1,58 @@
+# Paquet YunoHost — prototype local 2.0.0~ynh1
+
+Cible initiale : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1.
+Le paquet n'est pas publié, ni accepté dans le catalogue. Le dépôt contient
+à la fois le code autonome et le paquet (manifest.toml, conf/, scripts/).
+Utiliser exclusivement une VM de test, jamais le serveur de production.
+
+## Architecture
+
+- Un paquet `peertube_runner_monitor` peut superviser plusieurs runners.
+- Compte système du même nom, géré par YunoHost. Aucun accès SSH/SFTP.
+- `/var/www/peertube_runner_monitor` : code root, configurations privées,
+  site statique et seules copies JSON destinées au serveur web.
+- `/var/lib/peertube_runner_monitor` : historique privé, un sous-répertoire
+  par runner, conservé par YunoHost sauf purge explicite.
+- Les unités `peertube_runner_monitor@<runner>.service/.timer` sont distinctes
+  des unités de transcodage et du prototype autonome précédent.
+- Accès web initialement réservé au groupe admins, permission protégée contre
+  l'ajout de visiteurs. Pas de service HTTP ou port supplémentaire.
+- Nginx : liste blanche de chemins, pas de suivi des liens symboliques,
+  pas de listing, cache interdit, CSP restrictive. URL sous un chemin non racine
+  composé de lettres, chiffres, tirets, underscores (ex. /runner-monitor).
+- Aucune police ni image téléchargée lors de l'installation. Le dépôt local
+  doit contenir les assets et les deux licences ; contrôle SHA-256 avant copie.
+- Le groupe supplémentaire systemd-journal est accordé seulement au service.
+  Il donne accès au journal système entier : limite résiduelle documentée.
+
+## Cycle de vie (à éprouver)
+
+Install/upgrade : découverte en lecture seule, provisionnement, index public,
+collecte initiale, timers horaires. Un changement d'origine d'un runner est
+refusé pour éviter de mélanger les historiques. Un runner retiré est masqué,
+son historique conservé. Pour l'instant la redécouverte a lieu à l'installation,
+à la mise à jour et à la restauration ; pas de bouton de redécouverte.
+Remove : uniquement unités et configuration Nginx du moniteur ; les ressources
+YunoHost suppriment le code et éventuellement les données sur purge.
+Backup/restore : helpers YunoHost ; les sauvegardes de sécurité avant upgrade
+peuvent exclure data_dir. Une sauvegarde complète est nécessaire avant migration.
+Les fichiers JSON sont atomiques individuellement mais la cohérence de la copie
+pendant une collecte simultanée n'est pas encore démontrée. Tester d'abord
+avec les timers arrêtés dans la VM ; ne pas prétendre que le backup à chaud est
+validé. Les sources sont restaurées depuis install_dir, puis unités régénérées.
+
+## Portes de validation avant publication
+
+1. Validation réelle du manifeste par YunoHost et son package checker.
+2. Installation locale sur VM avec zéro, un puis plusieurs runners.
+3. Vérifier permissions, refus des visiteurs et accès JSON via SSOwat, CSP et
+   export CSV, aucun accès aux fichiers privés, liens symboliques refusés.
+4. Vérifier le confinement systemd, lecture du journal, droits Nginx et timers.
+5. Mise à jour, changement de configuration, rollback, backup/restore (dont
+   cohérence à chaud et remappage UID/GID), remove et purge ; vérifier que le
+   runner et l'installation v1.1.0 ne sont jamais modifiés.
+6. Documentation et tests de package complets, droits favicon, publication.
+
+Références : https://doc.yunohost.org/dev/packaging/manifest/ ;
+https://doc.yunohost.org/dev/packaging/resources/ ;
+https://doc.yunohost.org/dev/packaging/scripts/helpers_v2.1/ .

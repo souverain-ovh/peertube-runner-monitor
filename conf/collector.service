@@ -1,0 +1,31 @@
+[Unit]
+Description=PeerTube Runner Monitor collection (%i)
+After=systemd-journald.service
+
+[Service]
+Type=oneshot
+User=__APP__
+Group=__APP__
+SupplementaryGroups=systemd-journal
+UMask=0077
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -I __INSTALL_DIR__/collector.py --config __INSTALL_DIR__/config/%i.json --state-dir __DATA_DIR__/%i --publish-dir __INSTALL_DIR__/web/runners/%i
+TimeoutStartSec=120
+LimitFSIZE=64M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+ReadWritePaths=__DATA_DIR__/%i __INSTALL_DIR__/web/runners/%i
