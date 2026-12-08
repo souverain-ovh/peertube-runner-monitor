@@ -1,6 +1,9 @@
-# Modèle de sécurité Linux — proposition de développement
+# Modèle de sécurité Linux — conception initiale
 
-Ce document et les unités systemd sont un socle de test, pas un installateur.
+Ce document décrit le socle historique autonome, pas les chemins du paquet
+natif 2.0.0. Pour les droits, chemins et tests de celui-ci, voir
+[PACKAGING.md](PACKAGING.md) et [VALIDATION.md](VALIDATION.md).
+Les unités systemd autonomes sont un socle de test, pas un installateur.
 Ne pas copier les unités sur un serveur de production. Les unités existantes
 PeerTube Remote Runner restent indépendantes et ne sont jamais modifiées.
 

@@ -43,9 +43,11 @@ avec technologies d'assistance. Les commandes de lint habituelles restent
 applicables. La dépendance Playwright reste optionnelle ; elle n'est pas
 installée par le pipeline CI léger actuel.
 
-## Avant publication
+## Contrôles complémentaires (non réalisés exhaustivement)
 
 - Rejouer les tests sur une installation YunoHost avec les ressources réelles.
+  Les vérifications manuelles de navigation, focus et zoom 200 % / 400 %
+  ont été réalisées sur l’état vide ; elles ne couvrent pas tous les états.
 - Examiner toutes les pages et tous les états avec VoiceOver/Safari, et si
   possible NVDA/Firefox : annonces, ordre de lecture, tableaux et graphique.
 - Vérifier visuellement les contrastes restants, le focus à l'actualisation

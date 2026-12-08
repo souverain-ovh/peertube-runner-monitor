@@ -1,7 +1,7 @@
 # PeerTube Runner Monitor
 
-**Version de développement 2.0.0-dev — paquet YunoHost 2.0.0~ynh5.**
-Candidat local en cours de validation, non publié dans le catalogue YunoHost.
+**Version 2.0.0 — paquet YunoHost 2.0.0~ynh5.**
+Application indépendante, non référencée dans le catalogue officiel YunoHost.
 
 Tableau de bord indépendant pour suivre les contributions des runners distants
 PeerTube installés sur un même serveur YunoHost. Il ne transcode aucune vidéo,
@@ -23,13 +23,15 @@ son historique privé est conservé.
 ## Installation et documentation
 
 Cible : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1 ; tests réels
-réalisés sur YunoHost 12.1.43 (ARM64). À ce stade, réserver le paquet aux tests.
+réalisés sur YunoHost 12.1.43 (ARM64), sur Raspberry Pi et dans Incus.
+Les quatre scénarios sélectionnés du Package Checker ont réussi. Tester
+d’abord sur une installation isolée et sauvegarder avant toute migration.
 Le [guide du paquet](docs/PACKAGING.md) décrit le cycle de vie, les chemins et
 les limitations. Voir aussi les [résultats de validation](docs/VALIDATION.md),
 les [contrôles de qualité](docs/QUALITY.md) et les [limites de sécurité](docs/SECURITY-DESIGN.md).
-La reprise d'un historique autonome 1.1.0 a été testée sur des copies ; son
-import dans une installation YunoHost complète reste à valider. Voir le
-[plan de migration](docs/MIGRATION.md).
+L’import natif d’un historique 1.1.0 issu d’événements simulés et le rollback
+automatique YunoHost ont été testés avec succès. La bascule en production
+reste à valider. Voir le [guide de migration](docs/MIGRATION.md).
 
 ## English
 
@@ -37,7 +39,8 @@ Independent dashboard for local PeerTube Remote Runner contributions, with
 per-runner history, hourly journal collection, CSV export and five languages.
 It does not register or control runners, measure CPU time or prove live
 connectivity. Local static assets and YunoHost administrator-only access are
-used by default. This is a local development candidate, not a catalog release.
+used by default. The selected Package Checker scenarios passed on ARM64. This is an independent
+release, not a YunoHost catalog listing. Production migration remains untested.
 See [packaging notes](docs/PACKAGING.md), [validation](docs/VALIDATION.md) and
 [development checks](docs/DEVELOPMENT.md).
 

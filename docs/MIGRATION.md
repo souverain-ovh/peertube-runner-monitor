@@ -1,9 +1,10 @@
 # Migration depuis le moniteur autonome 1.1.0
 
-Procédure de préparation pour le candidat 2.0.0~ynh5. La compatibilité des
-copies d'historique a été vérifiée avec et sans anciens journaux systemd ;
-l'import dans le paquet natif et la bascule réelle restent à valider.
-Ce document ne constitue pas une instruction de mise en production immédiate.
+Procédure pour la version 2.0.0 (paquet 2.0.0~ynh5). La compatibilité des
+copies d’historique a été vérifiée avec et sans anciens journaux systemd.
+L’import natif a ensuite réussi dans Incus avec le collecteur original 1.1.0
+et des événements simulés ; la bascule réelle et la coexistence prolongée
+restent à valider. Ce document ne constitue pas une migration automatique.
 
 ## Architecture et prérequis
 
@@ -39,7 +40,7 @@ l'instance distante.
 - Vérifier la découverte et l'accès SSO au nouveau tableau de bord, puis créer
   une sauvegarde native complète (pas uniquement le backup de sécurité upgrade).
 
-## 2. Import contrôlé (à valider en conditions réelles)
+## 2. Import contrôlé (validé en laboratoire, pas en production)
 
 1. Arrêter temporairement les deux timers de collecte, puis vérifier que les
    collecteurs sont inactifs. Si une collecte ou synchronisation est en cours,
@@ -68,9 +69,19 @@ l'instance distante.
    période de coexistence. En cas d'échec, restaurer les copies natives et
    réactiver l'ancien timer, sans modifier l'ancien état.
 
-L'import direct n'est pas automatisé par le paquet. Les commandes de remplacement
-et de retour arrière doivent être validées sur une installation de test avant
-usage. Le test de lecture sur copies ne remplace pas ce contrôle.
+L’import direct n’est pas automatisé par le paquet. Le 8 décembre 2026,
+une copie atomique dans un répertoire natif sans historique préexistant a été
+testée dans Incus : deux tâches, 7,013 secondes cumulées, une vidéo identifiée,
+origine et date initiale identiques. Les fichiers de la v1.1.0 sont restés
+identiques par SHA-256. Le service natif a régénéré son instantané web.
+Le test ne couvre pas une fusion de deux historiques divergents.
+
+Un échec volontaire après remplacement du code pendant une mise à jour a
+déclenché la restauration automatique YunoHost, sans recours à un snapshot
+Incus : code, historique, ACL, timer et redirection SSO ont été retrouvés.
+Les journaux d’origine étaient toujours disponibles ; ce test ne démontre pas
+la récupération d’événements dont les journaux ont disparu. Une sauvegarde
+complète préalable reste indispensable, notamment avec BACKUP_CORE_ONLY.
 
 ## 3. Bascule et retour arrière
 

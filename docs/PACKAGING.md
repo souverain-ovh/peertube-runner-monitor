@@ -1,9 +1,9 @@
-# Paquet YunoHost — prototype local 2.0.0~ynh5
+# Paquet YunoHost — 2.0.0~ynh5
 
 Cible initiale : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1.
-Le paquet n'est pas publié, ni accepté dans le catalogue. Le dépôt contient
+Le paquet n’est pas référencé dans le catalogue officiel. Le dépôt contient
 à la fois le code autonome et le paquet (manifest.toml, conf/, scripts/).
-Utiliser un environnement de test isolé, jamais le serveur de production.
+Valider d’abord sur un environnement de test isolé et sauvegarder avant une migration.
 Voir [VALIDATION.md](VALIDATION.md) pour les résultats observés et les limites restantes.
 
 ## Architecture
@@ -60,7 +60,10 @@ Le test de restauration de ynh2 a révélé une erreur HTTP 403 (modes génériq
 750/640, propriétaire applicatif). ynh3 a corrigé ce défaut : restauration réelle validée sur Raspberry Pi,
 avec historiques identiques et interface accessible sans intervention.
 Le mode BACKUP_CORE_ONLY est conservé : YunoHost garde data_dir lors du retrait
-sans purge. Le scénario de rollback après échec reste à tester sur une VM.
+sans purge. Le rollback natif après échec volontaire de ynh5 a réussi dans
+Incus avec un runner simulé et un historique importé. Les journaux étaient
+encore disponibles ; la préservation des données indépendamment du journal
+n’a pas été démontrée par ce scénario.
 Le logo Souverain (web/favicon.png) est enregistré pendant install, upgrade et
 restore. Le hash d'un logo personnalisé différent est conservé. Le paquet
 utilise `yunohost tools shell` et la fonction interne de gestion des permissions
@@ -71,7 +74,7 @@ avec `yunohost user permission update peertube_runner_monitor.main --logo
 /var/www/peertube_runner_monitor/web/favicon.png` hors du cycle de vie.
 Installation neuve avec logo et mise à jour validées sur YunoHost 12.1.43.
 
-## Portes de validation avant publication
+## Périmètre des validations et contrôles complémentaires
 
 1. Validation réelle du manifeste par YunoHost et son package checker.
 2. Installation locale sur VM avec zéro, un puis plusieurs runners.
@@ -105,4 +108,8 @@ backup/restore (dont restauration sur système vierge) et upgrade réussis.
 Linter initial bloqué par jsonschema, puis exécuté avec signalements nom,
 NGINX et SSO. ynh5 traite ces points, conserve le confinement systemd
 existant et le README autonome, et installe NOTICE.md. La validation
-réelle des nouvelles permissions et des en-têtes reste à effectuer.
+des nouvelles permissions a réussi lors du second passage : linter,
+installation/réinstallation sous-chemin, sauvegarde/restauration (dont système
+vierge) et mise à jour vers la même version sont tous OK. Le niveau global
+reste 0 avec des erreurs relatives à l’absence du catalogue ; aucun niveau
+officiel de qualité n’est revendiqué. Voir [VALIDATION.md](VALIDATION.md).

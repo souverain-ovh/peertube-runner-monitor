@@ -2,7 +2,7 @@
 
 ## Scope
 
-Development candidate 2.0.0-dev, extracted from the tested 1.1.0 core and packaged for YunoHost (2.0.0~ynh5).
+Version 2.0.0, extracted from the tested 1.1.0 core and packaged for YunoHost (2.0.0~ynh5).
 No two-server migration scripts, personal hostnames, tokens, private keys or
 production data are included. The existing production installation is unchanged.
 
@@ -39,13 +39,13 @@ python3 -m venv .venv
 The tests use synthetic journal events and mocked systemd/YunoHost commands.
 They do not themselves demonstrate real systemd permissions, installation or restoration. See [validation](VALIDATION.md) for separate real-machine checks.
 
-## Remaining release gates
+## Validation and remaining work
 
-See [VALIDATION.md](VALIDATION.md) for observed results and outstanding checks,
-including the official package checker, rollback, migration, accessibility,
-license notice inclusion in release archives and CI. See [NOTICE.md](../NOTICE.md)
-for the separate favicon permission and third-party licenses. No production
-migration or public release yet.
+See [VALIDATION.md](VALIDATION.md) for the successful Package Checker scenarios,
+lab migration and automatic rollback tests, and their limitations. Production
+migration, comprehensive accessibility review and hosted CI remain unverified.
+See [NOTICE.md](../NOTICE.md) for the separate favicon permission and
+third-party licenses.
 
 ## Multi-runner interface
 

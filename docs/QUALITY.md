@@ -51,8 +51,9 @@ La version Python minimale ciblée est 3.11, celle de Debian 12.
 
 Les tests Chromium existants restent exécutables séparément selon
 [DEVELOPMENT.md](DEVELOPMENT.md). Ils devront être rejoués après formatage.
-L'audit d'accessibilité, les tests Linux réels et la restauration YunoHost
-restent des conditions de publication.
+Les tests Linux réels et la restauration YunoHost ont été effectués ; voir
+[VALIDATION.md](VALIDATION.md). Un audit exhaustif d’accessibilité et
+l’exécution du pipeline hébergé restent à réaliser.
 
 ## Codeberg CI
 
