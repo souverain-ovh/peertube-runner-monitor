@@ -156,6 +156,13 @@
       return false;
     const t = d.totals,
       service = d.service;
+    if (service.load_state !== undefined && !['loaded', 'not-found'].includes(service.load_state))
+      return false;
+    if (
+      service.load_state === 'not-found' &&
+      (service.running || service.active_state !== 'inactive' || service.sub_state !== 'dead')
+    )
+      return false;
     if (
       !shortString(service.active_state) ||
       !shortString(service.sub_state) ||
@@ -246,6 +253,7 @@
       age < -60000 ? tr('clock') : tr('ago', { duration: duration(Math.max(0, age / 1000)) }),
     );
     const s = data.service;
+    const missing = s.load_state === 'not-found';
     const incident =
       !s.running || ['connect_error', 'disconnected'].includes(s.last_connection_event);
     notice.hidden = !stale && !incident;
@@ -256,16 +264,27 @@
         'warn',
       );
     else if (stale) set('notice', tr('stale'), 'warn');
-    else if (incident) set('notice', tr(!s.running ? 'alertInactive' : 'alertConnection'), 'bad');
+    else if (incident)
+      set(
+        'notice',
+        tr(missing ? 'alertMissing' : !s.running ? 'alertInactive' : 'alertConnection'),
+        'bad',
+      );
     else set('notice', '');
     set(
       'service',
-      stale ? tr('unknownStatus') : s.running ? tr('active') : tr('inactive'),
+      stale
+        ? tr('unknownStatus')
+        : missing
+          ? tr('missing')
+          : s.running
+            ? tr('active')
+            : tr('inactive'),
       stale ? 'warn' : s.running ? 'ok' : 'bad',
     );
     set(
       'service-detail',
-      `${stale ? tr('lastStatus') : ''}${s.active_state || tr('unknown')} / ${s.sub_state || tr('unknown')}`,
+      `${stale ? tr('lastStatus') : ''}${s.active_state || tr('unknown')} / ${s.sub_state || tr('unknown')}${missing ? ' / not-found' : ''}`,
     );
     const c = s.last_connection_event;
     if (stale) set('connection', tr('unknownStatus'), 'warn');

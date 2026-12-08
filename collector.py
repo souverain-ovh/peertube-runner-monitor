@@ -156,8 +156,18 @@ def service_status(unit):
     ).stdout
     result = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
     required = {'LoadState', 'ActiveState', 'SubState', 'MainPID', 'InvocationID'}
-    if not required <= result.keys() or result['LoadState'] != 'loaded':
-        raise RuntimeError('Runner unit not loaded or status incomplete')
+    if not required <= result.keys():
+        raise RuntimeError('Runner unit status incomplete')
+    if result['LoadState'] == 'not-found':
+        if (
+            result['ActiveState'],
+            result['SubState'],
+            result['MainPID'],
+            result['InvocationID'],
+        ) != ('inactive', 'dead', '0', ''):
+            raise RuntimeError('Inconsistent missing runner status')
+    elif result['LoadState'] != 'loaded':
+        raise RuntimeError('Runner unit not loaded')
     return result
 
 
@@ -205,6 +215,7 @@ def snapshot(events, service, now_us, instance, history_since):
         'hostname': socket.gethostname(),
         'history_since': history_since,
         'service': {
+            'load_state': service.get('LoadState', 'loaded'),
             'active_state': service['ActiveState'],
             'sub_state': service['SubState'],
             'running': active,

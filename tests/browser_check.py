@@ -157,6 +157,24 @@ with sync_playwright() as pw:
     assert page.locator('#service').get_attribute('data-tone') == 'bad'
     assert page.locator('#notice-live').text_content() == page.locator('#notice').text_content()
     assert colors('#notice', '#notice') >= 4.5
+    missing = copy.deepcopy(inactive)
+    missing['service'].update(load_state='not-found', sub_state='dead')
+    load(missing)
+    for lang in ['fr', 'en', 'de', 'it', 'es']:
+        page.select_option('#language', lang)
+        assert page.locator('#notice').text_content() == page.evaluate(
+            'TRANSLATIONS[document.documentElement.lang].alertMissing'
+        )
+        assert page.locator('#service').text_content() == page.evaluate(
+            'TRANSLATIONS[document.documentElement.lang].missing'
+        )
+        assert page.locator('#total').text_content() == '1'
+        assert page.locator('#service').get_attribute('data-tone') == 'bad'
+    page.select_option('#language', 'fr')
+    legacy = copy.deepcopy(data)
+    del legacy['service']['load_state']
+    load(legacy)
+    assert not page.locator('#notice').is_visible()
     incident = copy.deepcopy(data)
     incident['service']['last_connection_event'] = 'connect_error'
     load(incident)
@@ -214,5 +232,5 @@ with sync_playwright() as pw:
     assert not errors, errors
     browser.close()
 print(
-    'Chromium: 5 langues, liens, bandeau normal/inactif/incident/obsolescence, sélection et isolation des runners, reflow 320px, graphique et clavier OK'
+    'Chromium: 5 langues, liens, bandeau normal/inactif/absent/incident/obsolescence, sélection et isolation des runners, reflow 320px, graphique et clavier OK'
 )

@@ -1,4 +1,4 @@
-# Paquet YunoHost — prototype local 2.0.0~ynh3
+# Paquet YunoHost — prototype local 2.0.0~ynh4
 
 Cible initiale : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1.
 Le paquet n'est pas publié, ni accepté dans le catalogue. Le dépôt contient
@@ -31,8 +31,13 @@ Install/upgrade : découverte en lecture seule, provisionnement, index public,
 collecte initiale, timers horaires. L’index contient aussi le nom d’hôte
 local (même sans runner), relevé à chaque provisionnement. Une ancienne
 version de l’index sans nom d’hôte reste lisible par l’interface. Un changement d'origine d'un runner est
-refusé pour éviter de mélanger les historiques. Un runner retiré est masqué,
-son historique conservé. Pour l'instant la redécouverte a lieu à l'installation,
+refusé pour éviter de mélanger les historiques. Un runner retiré est masqué
+lors de la prochaine redécouverte, son historique conservé. Entre deux
+redécouvertes, une unité systemd explicitement absente (`LoadState=not-found`,
+`inactive/dead`, PID 0 et invocation vide) est signalée comme absente, sans
+perdre les événements ni interrompre la collecte. Les autres erreurs systemd
+et de lecture du journal restent bloquantes. Le champ facultatif `service.load_state`
+préserve la compatibilité des anciens instantanés. Pour l'instant la redécouverte a lieu à l'installation,
 à la mise à jour et à la restauration ; pas de bouton de redécouverte.
 Remove : uniquement unités et configuration Nginx du moniteur ; les ressources
 YunoHost suppriment le code et éventuellement les données sur purge.
@@ -46,7 +51,8 @@ permissions spécifiques sont rétablis avant toute exécution du code restauré
 Les historiques privés des runners absents sont également remis au bon UID/GID,
 sans modification de leur contenu. Les unités sont ensuite régénérées.
 Le test de restauration de ynh2 a révélé une erreur HTTP 403 (modes génériques
-750/640, propriétaire applicatif). ynh3 doit être retesté en conditions réelles.
+750/640, propriétaire applicatif). ynh3 a corrigé ce défaut : restauration réelle validée sur Raspberry Pi,
+avec historiques identiques et interface accessible sans intervention.
 Le mode BACKUP_CORE_ONLY est conservé : YunoHost garde data_dir lors du retrait
 sans purge. Le scénario de rollback après échec reste à tester sur une VM.
 Le logo Souverain (web/favicon.png) est enregistré pendant install, upgrade et
@@ -57,7 +63,7 @@ modifier directement les fichiers de configuration. Un échec du logo est
 non bloquant et signalé dans le journal ; le logo peut alors être enregistré
 avec `yunohost user permission update peertube_runner_monitor.main --logo
 /var/www/peertube_runner_monitor/web/favicon.png` hors du cycle de vie.
-Le comportement réel doit être vérifié sur YunoHost 12.1.43.
+Installation neuve avec logo et mise à jour validées sur YunoHost 12.1.43.
 
 ## Portes de validation avant publication
 
