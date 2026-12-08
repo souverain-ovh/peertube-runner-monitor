@@ -1,4 +1,4 @@
-# Paquet YunoHost — prototype local 2.0.0~ynh2
+# Paquet YunoHost — prototype local 2.0.0~ynh3
 
 Cible initiale : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1.
 Le paquet n'est pas publié, ni accepté dans le catalogue. Le dépôt contient
@@ -41,7 +41,23 @@ peuvent exclure data_dir. Une sauvegarde complète est nécessaire avant migrati
 Les fichiers JSON sont atomiques individuellement mais la cohérence de la copie
 pendant une collecte simultanée n'est pas encore démontrée. Tester d'abord
 avec les timers arrêtés dans la VM ; ne pas prétendre que le backup à chaud est
-validé. Les sources sont restaurées depuis install_dir, puis unités régénérées.
+validé. Les sources sont restaurées depuis install_dir, puis leurs propriétaires et
+permissions spécifiques sont rétablis avant toute exécution du code restauré.
+Les historiques privés des runners absents sont également remis au bon UID/GID,
+sans modification de leur contenu. Les unités sont ensuite régénérées.
+Le test de restauration de ynh2 a révélé une erreur HTTP 403 (modes génériques
+750/640, propriétaire applicatif). ynh3 doit être retesté en conditions réelles.
+Le mode BACKUP_CORE_ONLY est conservé : YunoHost garde data_dir lors du retrait
+sans purge. Le scénario de rollback après échec reste à tester sur une VM.
+Le logo Souverain (web/favicon.png) est enregistré pendant install, upgrade et
+restore. Le hash d'un logo personnalisé différent est conservé. Le paquet
+utilise `yunohost tools shell` et la fonction interne de gestion des permissions
+`_update_app_permission_setting` (dépendante de la version de YunoHost), sans
+modifier directement les fichiers de configuration. Un échec du logo est
+non bloquant et signalé dans le journal ; le logo peut alors être enregistré
+avec `yunohost user permission update peertube_runner_monitor.main --logo
+/var/www/peertube_runner_monitor/web/favicon.png` hors du cycle de vie.
+Le comportement réel doit être vérifié sur YunoHost 12.1.43.
 
 ## Portes de validation avant publication
 

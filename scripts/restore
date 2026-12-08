@@ -3,6 +3,9 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh" || exit 1
 source /usr/share/yunohost/helpers
 prm_assert_paths || exit 1
 ynh_restore_everything
+# The restore helper may apply generic ownership and modes to install_dir.
+# Restore our policy before executing any restored Python code.
+python3 -I -B "$(dirname -- "${BASH_SOURCE[0]}")/restore_permissions.py" "$install_dir" "$data_dir" "$app"
 # Restored sources are part of install_dir; no network or fresh source copy.
 prm_configure
 prm_start_timers

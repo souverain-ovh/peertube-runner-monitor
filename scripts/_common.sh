@@ -49,6 +49,18 @@ prm_configure() {
     ynh_config_add --template="collector.timer" --destination="/etc/systemd/system/$app@.timer"
     systemctl daemon-reload
     ynh_config_add_nginx
+    prm_register_logo
+}
+
+prm_register_logo() {
+    local logo_script
+    logo_script="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/register_logo.py"
+    # tools shell is also used by YunoHost's own permission helper. Avoid
+    # nesting a normal CLI action inside the existing lifecycle operation.
+    if ! PRM_LOGO_SCRIPT="$logo_script" yunohost tools shell -c \
+        'import os, runpy; runpy.run_path(os.environ["PRM_LOGO_SCRIPT"], run_name="__main__")'; then
+        printf 'Warning: default logo could not be registered; the monitor remains usable.\n' >&2
+    fi
 }
 
 prm_start_timers() {
