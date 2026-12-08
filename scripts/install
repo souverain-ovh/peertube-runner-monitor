@@ -6,4 +6,6 @@ ynh_script_progression "Installing local monitor files..."
 prm_copy_sources
 ynh_script_progression "Discovering local runners and configuring services..."
 prm_configure
+ynh_config_add_nginx
+prm_register_logo
 prm_start_timers

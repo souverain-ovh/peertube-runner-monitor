@@ -6,4 +6,6 @@ ynh_script_progression "Updating monitor only..."
 prm_stop_timers
 prm_copy_sources
 prm_configure
+ynh_config_add_nginx
+prm_register_logo
 prm_start_timers

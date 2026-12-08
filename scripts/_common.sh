@@ -48,8 +48,6 @@ prm_configure() {
     ynh_config_add --template="collector.service" --destination="/etc/systemd/system/$app@.service"
     ynh_config_add --template="collector.timer" --destination="/etc/systemd/system/$app@.timer"
     systemctl daemon-reload
-    ynh_config_add_nginx
-    prm_register_logo
 }
 
 prm_register_logo() {

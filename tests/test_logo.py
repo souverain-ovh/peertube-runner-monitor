@@ -47,9 +47,10 @@ class LogoTests(unittest.TestCase):
             update.assert_not_called()
 
     def test_logo_is_registered_on_all_three_lifecycle_paths(self):
-        common = (ROOT / 'scripts/_common.sh').read_text()
-        configure = common.split('prm_configure() {', 1)[1].split('\n}', 1)[0]
-        self.assertIn('prm_register_logo', configure)
         for name in ('install', 'upgrade', 'restore'):
             with self.subTest(script=name):
-                self.assertIn('\nprm_configure\n', (ROOT / 'scripts' / name).read_text())
+                script = (ROOT / 'scripts' / name).read_text()
+                self.assertIn(
+                    '\nprm_configure\nynh_config_add_nginx\nprm_register_logo\nprm_start_timers\n',
+                    script,
+                )

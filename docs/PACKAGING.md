@@ -83,3 +83,13 @@ Installation neuve avec logo et mise à jour validées sur YunoHost 12.1.43.
 Références : https://doc.yunohost.org/dev/packaging/manifest/ ;
 https://doc.yunohost.org/dev/packaging/resources/ ;
 https://doc.yunohost.org/dev/packaging/scripts/helpers_v2.1/ .
+
+## Package Checker
+
+`tests.toml` déclare les scénarios standards. L'installation à la racine du
+domaine est exclue car le paquet exige un sous-chemin ; `change_url` est exclu
+car ce script n'est pas implémenté. Le linter, l'installation sous-chemin,
+la sauvegarde/restauration et la mise à jour de la même version restent actifs.
+L'appel Nginx est explicite dans les scripts install, upgrade et restore pour
+permettre au Package Checker de reconnaître l'application web. Aucun résultat
+du Package Checker n'est revendiqué tant que les tests n'ont pas été exécutés.

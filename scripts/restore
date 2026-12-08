@@ -8,4 +8,6 @@ ynh_restore_everything
 python3 -I -B "$(dirname -- "${BASH_SOURCE[0]}")/restore_permissions.py" "$install_dir" "$data_dir" "$app"
 # Restored sources are part of install_dir; no network or fresh source copy.
 prm_configure
+ynh_config_add_nginx
+prm_register_logo
 prm_start_timers
