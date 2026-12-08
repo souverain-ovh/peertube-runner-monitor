@@ -98,6 +98,8 @@ const TRANSLATIONS = {
     chooseRunner: 'Runner à afficher',
     noRunner: 'Aucun runner détecté.',
     waitingRunner: 'En attente de la première collecte du runner sélectionné.',
+    dataReady: 'Données chargées.',
+    pageOf: 'Page {page} sur {pages}',
   },
   en: {
     contribution: 'DISTRIBUTED CONTRIBUTION',
@@ -196,6 +198,8 @@ const TRANSLATIONS = {
     chooseRunner: 'Runner to display',
     noRunner: 'No runner detected.',
     waitingRunner: 'Waiting for the selected runner’s first collection.',
+    dataReady: 'Data loaded.',
+    pageOf: 'Page {page} of {pages}',
   },
   de: {
     contribution: 'VERTEILTER BEITRAG',
@@ -294,6 +298,8 @@ const TRANSLATIONS = {
     chooseRunner: 'Runner auswählen',
     noRunner: 'Kein Runner erkannt.',
     waitingRunner: 'Erste Datenerfassung des ausgewählten Runners ausstehend.',
+    dataReady: 'Daten geladen.',
+    pageOf: 'Seite {page} von {pages}',
   },
   it: {
     contribution: 'CONTRIBUTO DISTRIBUITO',
@@ -392,6 +398,8 @@ const TRANSLATIONS = {
     chooseRunner: 'Runner da visualizzare',
     noRunner: 'Nessun runner rilevato.',
     waitingRunner: 'In attesa della prima raccolta del runner selezionato.',
+    dataReady: 'Dati caricati.',
+    pageOf: 'Pagina {page} di {pages}',
   },
   es: {
     contribution: 'CONTRIBUCIÓN DISTRIBUIDA',
@@ -490,5 +498,7 @@ const TRANSLATIONS = {
     chooseRunner: 'Runner que mostrar',
     noRunner: 'No se ha detectado ningún runner.',
     waitingRunner: 'A la espera de la primera recopilación del runner seleccionado.',
+    dataReady: 'Datos cargados.',
+    pageOf: 'Página {page} de {pages}',
   },
 };

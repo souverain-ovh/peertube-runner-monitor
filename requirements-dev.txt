@@ -1,2 +1,4 @@
 # Outil de développement uniquement ; aucune dépendance Python en production.
 ruff==0.17.6
+
+playwright==1.65.3

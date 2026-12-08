@@ -16,7 +16,7 @@
     (TRANSLATIONS[lang][key] ?? TRANSLATIONS.fr[key] ?? key).replace(/\{(\w+)\}/g, (m, k) =>
       String(vars[k] ?? m),
     );
-  let fmt, fmtDay, fmtTime, integer;
+  let fmt, fmtDay, fmtTime, integer, chartDate, chartTick;
   const keyFmt = new Intl.DateTimeFormat('en-CA', {
     timeZone: ZONE,
     year: 'numeric',
@@ -46,6 +46,12 @@
     });
     fmtTime = new Intl.DateTimeFormat(locale, { timeZone: ZONE, timeStyle: 'medium' });
     integer = new Intl.NumberFormat(locale);
+    chartDate = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle: 'long' });
+    chartTick = new Intl.DateTimeFormat(locale, {
+      timeZone: 'UTC',
+      day: 'numeric',
+      month: 'numeric',
+    });
     document.documentElement.lang = lang;
     $('language').value = lang;
     document.querySelectorAll('[data-i18n]').forEach((n) => {
@@ -107,7 +113,11 @@
   };
   const set = (id, text, tone) => {
     const node = $(id);
-    node.textContent = text;
+    if (node.textContent !== text) node.textContent = text;
+    if (id === 'notice') {
+      const message = text || tr('dataReady');
+      if ($('notice-live').textContent !== message) $('notice-live').textContent = message;
+    }
     if (tone) node.dataset.tone = tone;
     else delete node.dataset.tone;
   };
@@ -246,8 +256,12 @@
         track = el('div', 'bar-track'),
         bar = el('div', `bar${n ? '' : ' zero'}`);
       bar.style.height = `${(n / max) * 100}%`;
-      const tick = el('span', 'tick', k.slice(8, 10));
-      col.title = tr('chartTip', { date: format(k + 'T12:00:00Z', fmtDay), n: number(n) });
+      const tick = el('span', 'tick', chartTick.format(new Date(k + 'T12:00:00Z')));
+      col.title = tr('chartTip', {
+        date: chartDate.format(new Date(k + 'T12:00:00Z')),
+        n: number(n),
+      });
+      col.setAttribute('role', 'img');
       col.setAttribute('aria-label', col.title);
       track.append(bar);
       col.append(el('span', 'qty', n ? number(n) : '0'), track, tick);
@@ -307,7 +321,7 @@
       target.append(row);
     }
     set('count', tr('count', { n: number(jobs.length), total: number(data.totals.finished_jobs) }));
-    set('page', `${page} / ${pages}`);
+    set('page', tr('pageOf', { page: number(page), pages: number(pages) }));
     $('prev').disabled = page === 1;
     $('next').disabled = page === pages;
     $('export').disabled = !jobs.length;
@@ -429,6 +443,7 @@
   async function refresh() {
     if (busy) return;
     busy = true;
+    const runnerHadFocus = document.activeElement === $('runner-select');
     $('runner-select').disabled = true;
     try {
       const current = updateIndex(validateIndex(await fetchJSON('runners.json')));
@@ -453,6 +468,8 @@
     } finally {
       busy = false;
       $('runner-select').disabled = false;
+      if (runnerHadFocus && document.activeElement === document.body && !$('runner-choice').hidden)
+        $('runner-select').focus();
       scheduleRefresh();
     }
   }
@@ -523,10 +540,12 @@
   $('prev').addEventListener('click', () => {
     page--;
     history();
+    if ($('prev').disabled) $('next').focus();
   });
   $('next').addEventListener('click', () => {
     page++;
     history();
+    if ($('next').disabled) $('prev').focus();
   });
   $('export').addEventListener('click', csv);
   refresh();

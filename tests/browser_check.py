@@ -51,6 +51,7 @@ with sync_playwright() as pw:
             '(d)=>{window.fetch=async(path)=>({ok:Object.hasOwn(d,path),status:404,json:async()=>d[path]})}',
             responses,
         )
+        page.add_style_tag(content=(WEB / 'runner.css').read_text())
         page.add_script_tag(content=(WEB / 'i18n.js').read_text())
         page.add_script_tag(content=(WEB / 'runner.js').read_text())
         if empty:
@@ -58,23 +59,79 @@ with sync_playwright() as pw:
                 "document.getElementById('notice').textContent===TRANSLATIONS[document.documentElement.lang].noRunner"
             )
         else:
-            page.wait_for_function(
-                "!document.getElementById('dashboard').hidden && document.getElementById('total').textContent==='1'"
-            )
+            page.wait_for_function("!document.getElementById('dashboard').hidden")
+
+    def contrast(foreground, background):
+        def luminance(rgb):
+            components = [int(x) / 255 for x in re.findall(r'\d+', rgb)[:3]]
+            values = [
+                x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in components
+            ]
+            return sum(x * w for x, w in zip(values, (0.2126, 0.7152, 0.0722)))
+
+        a, b = sorted((luminance(foreground), luminance(background)))
+        return (b + 0.05) / (a + 0.05)
+
+    def colors(selector, background, prop='color'):
+        foreground = page.locator(selector).first.evaluate(f'(e) => getComputedStyle(e).{prop}')
+        backdrop = page.locator(background).first.evaluate(
+            '(e) => getComputedStyle(e).backgroundColor'
+        )
+        return contrast(foreground, backdrop)
 
     load(data)
+    for fg, bg in [
+        ('h1', '.shell'),
+        ('.metric .muted', '.metric'),
+        ('#service', '.status'),
+        ('#export', '#export'),
+        ('.result', '.result'),
+        ('footer a', '.shell'),
+    ]:
+        assert colors(fg, bg) >= 4.5, (fg, bg)
+    assert colors('#language', '#language', 'borderTopColor') >= 3
     for lang in ['fr', 'en', 'de', 'it', 'es']:
         page.select_option('#language', lang)
         assert page.locator('html').get_attribute('lang') == lang
         assert not page.locator('#notice').is_visible()
         assert page.locator('#rows a').get_attribute('target') == '_blank'
+        assert page.get_by_role('group').filter(has=page.get_by_role('img')).count() >= 1
+        assert page.locator('#chart').get_by_role('img').count() == 14
+        assert all(
+            page.locator('#chart .day').nth(i).get_attribute('aria-label') for i in range(14)
+        )
+        page.set_viewport_size({'width': 320, 'height': 850})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), lang
+        region = page.locator('.table-scroll')
+        assert region.evaluate('(e) => e.scrollWidth > e.clientWidth')
+        region.focus()
+        assert region.evaluate('(e) => e === document.activeElement')
+        assert region.evaluate('(e) => getComputedStyle(e).outlineStyle') == 'solid'
+        page.keyboard.press('ArrowRight')
+        page.wait_for_function("document.querySelector('.table-scroll').scrollLeft > 0")
+        page.set_viewport_size({'width': 1280, 'height': 900})
     assert page.locator('#instance').get_attribute('target') == '_blank'
     assert not page.locator('a[href*="utm_"]').count()
+    page.select_option('#language', 'fr')
+    many = copy.deepcopy(data)
+    many['jobs'] = [dict(data['jobs'][0], id=str(i)) for i in range(21)]
+    many['totals']['finished_jobs'] = 21
+    load(many)
+    page.locator('#next').focus()
+    page.keyboard.press('Enter')
+    assert page.locator('#page').text_content() == 'Page 2 sur 2'
+    assert page.locator('#prev').evaluate('(e) => e === document.activeElement')
+    page.keyboard.press('Enter')
+    assert page.locator('#page').text_content() == 'Page 1 sur 2'
+    assert page.locator('#next').evaluate('(e) => e === document.activeElement')
+    assert page.locator('#notice-live').get_attribute('role') == 'status'
     inactive = copy.deepcopy(data)
     inactive['service'].update(running=False, active_state='inactive', last_connection_event=None)
     load(inactive)
     assert page.locator('#notice').is_visible()
     assert page.locator('#service').get_attribute('data-tone') == 'bad'
+    assert page.locator('#notice-live').text_content() == page.locator('#notice').text_content()
+    assert colors('#notice', '#notice') >= 4.5
     incident = copy.deepcopy(data)
     incident['service']['last_connection_event'] = 'connect_error'
     load(incident)
@@ -85,6 +142,7 @@ with sync_playwright() as pw:
     load(stale)
     assert page.locator('#notice').is_visible()
     assert page.locator('#service').get_attribute('data-tone') == 'warn'
+    assert colors('#notice', '#notice') >= 4.5
     assert not page.locator('#runner-choice').is_visible()
     load(data, other)
     assert page.locator('#runner-choice').is_visible()
@@ -110,5 +168,5 @@ with sync_playwright() as pw:
     assert not errors, errors
     browser.close()
 print(
-    'Chromium: 5 langues, liens, bandeau normal/inactif/incident/obsolescence, sélection et isolation des runners OK'
+    'Chromium: 5 langues, liens, bandeau normal/inactif/incident/obsolescence, sélection et isolation des runners, reflow 320px, graphique et clavier OK'
 )

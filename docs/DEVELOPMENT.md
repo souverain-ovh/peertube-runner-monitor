@@ -49,7 +49,8 @@ They do not demonstrate real systemd permissions, installation or restoration.
 - Handle journal rotation and long-running history with a documented policy.
 - Import and verify the checksum-locked graphical assets (see [assets](ASSETS.md));
   confirm the favicon redistribution terms and test the release offline.
-- Add linting, CI, accessibility checks and full packaging lifecycle tests.
+- Run the prepared CI on Codeberg, complete the [accessibility audit](ACCESSIBILITY.md)
+  and full packaging lifecycle tests.
 - No production migration or public release until these gates are addressed.
 
 ## Multi-runner interface
