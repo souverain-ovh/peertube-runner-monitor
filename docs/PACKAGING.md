@@ -3,7 +3,8 @@
 Cible initiale : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1.
 Le paquet n'est pas publié, ni accepté dans le catalogue. Le dépôt contient
 à la fois le code autonome et le paquet (manifest.toml, conf/, scripts/).
-Utiliser exclusivement une VM de test, jamais le serveur de production.
+Utiliser un environnement de test isolé, jamais le serveur de production.
+Voir [VALIDATION.md](VALIDATION.md) pour les résultats observés et les limites restantes.
 
 ## Architecture
 
@@ -25,7 +26,7 @@ Utiliser exclusivement une VM de test, jamais le serveur de production.
 - Le groupe supplémentaire systemd-journal est accordé seulement au service.
   Il donne accès au journal système entier : limite résiduelle documentée.
 
-## Cycle de vie (à éprouver)
+## Cycle de vie
 
 Install/upgrade : découverte en lecture seule, provisionnement, index public,
 collecte initiale, timers horaires. L’index contient aussi le nom d’hôte

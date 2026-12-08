@@ -1,19 +1,46 @@
 # PeerTube Runner Monitor
 
-**Development snapshot — 2.0.0-dev. Not ready for deployment or publication.**
+**Version de développement 2.0.0-dev — paquet YunoHost 2.0.0~ynh4.**
+Candidat local en cours de validation, non publié dans le catalogue YunoHost.
 
-Lightweight multilingual dashboard for local PeerTube Remote Runner contributions.
-Canonical repository: https://codeberg.org/souverain/peertube-runner-monitor
+Tableau de bord indépendant pour suivre les contributions des runners distants
+PeerTube installés sur un même serveur YunoHost. Il ne transcode aucune vidéo,
+ne crée aucun runner et ne pilote pas les services de transcodage.
 
-This standalone development core has no third-party runtime Python dependencies.
-The collector normalizes selected journal events into a JSON snapshot. The web
-interface consumes only the filtered snapshot, never the raw journal or runner
-credentials. French is the default, with English, German, Italian and Spanish.
-The statistics describe observed completed jobs, not CPU usage or live connectivity.
+- Découverte des runners locaux lors de l'installation, de la mise à jour et de la restauration.
+- Statistiques par runner : tâches terminées, types de tâches, vidéos identifiées,
+  durée cumulée et activité quotidienne ; export CSV.
+- Collecte horaire du journal systemd, historique persistant et interface statique.
+- Interface en français, anglais, allemand, italien et espagnol.
+- Ressources locales, sans CDN, suivi publicitaire ni requêtes externes automatiques du navigateur.
+- Accès réservé aux administrateurs par défaut via YunoHost.
 
-## Local checks
+Les chiffres décrivent les événements observés, pas le temps CPU, les tâches en
+cours ou les échecs. Une connexion observée ne garantit pas une connexion encore
+active. Un runner absent peut rester affiché jusqu'à la prochaine redécouverte ;
+son historique privé est conservé.
 
-From the repository root, with Python 3.11+ and Node.js:
+## Installation et documentation
+
+Cible : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1 ; tests réels
+réalisés sur YunoHost 12.1.43 (ARM64). À ce stade, réserver le paquet aux tests.
+Le [guide du paquet](docs/PACKAGING.md) décrit le cycle de vie, les chemins et
+les limitations. Voir aussi les [résultats de validation](docs/VALIDATION.md),
+les [contrôles de qualité](docs/QUALITY.md) et les [limites de sécurité](docs/SECURITY-DESIGN.md).
+La reprise d'un historique autonome 1.1.0 a été testée sur des copies ; son
+import dans une installation YunoHost complète reste à valider.
+
+## English
+
+Independent dashboard for local PeerTube Remote Runner contributions, with
+per-runner history, hourly journal collection, CSV export and five languages.
+It does not register or control runners, measure CPU time or prove live
+connectivity. Local static assets and YunoHost administrator-only access are
+used by default. This is a local development candidate, not a catalog release.
+See [packaging notes](docs/PACKAGING.md), [validation](docs/VALIDATION.md) and
+[development checks](docs/DEVELOPMENT.md).
+
+## Développement / development
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_*.py'
@@ -21,20 +48,14 @@ node --check web/i18n.js
 node --check web/runner.js
 ```
 
-Browser checks require Playwright and Chromium (development only). See
-[development notes](docs/DEVELOPMENT.md). No installation on a production server
-is supported by this snapshot.
+Full local quality and browser checks are described in [QUALITY.md](docs/QUALITY.md).
+Canonical repository: https://codeberg.org/souverain/peertube-runner-monitor .
+GitHub is intended as a mirror.
 
-## Français
+## Licences / licenses
 
-Socle de développement autonome, non installable en production à ce stade.
-Le collecteur lit les événements pertinents du journal systemd et publie un
-instantané JSON filtré. L’interface ne lit ni le journal brut ni les jetons.
-Le dépôt de référence est Codeberg ; GitHub est un miroir.
-Voir [les notes de développement](docs/DEVELOPMENT.md) pour les limites et tests.
-
-## Licence
-
-Le projet est destiné à être distribué sous double licence ALF à la French
-v1.789 / GNU GPL v3, au choix du destinataire. Le texte ALF original est disponible dans LICENSE-ALF.md. La licence GPL initiale du dépôt est conservée.
-Les ressources tierces conservent leurs licences propres.
+Distribution du code prévue au choix du destinataire sous ALF à la French v1.789
+(`LICENSE-ALF.md`) ou GNU GPL v3 (`LICENSE`). Le manifeste YunoHost déclare
+GPL-3.0-only. La formalisation des droits de redistribution reste une condition
+préalable à la publication. Les ressources tierces conservent leurs licences
+propres, détaillées dans [ASSETS.md](docs/ASSETS.md).

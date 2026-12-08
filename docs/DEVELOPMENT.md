@@ -2,19 +2,18 @@
 
 ## Scope
 
-First local development snapshot extracted from the tested 1.1.0 core.
+Development candidate 2.0.0-dev, extracted from the tested 1.1.0 core and packaged for YunoHost (2.0.0~ynh4).
 No two-server migration scripts, personal hostnames, tokens, private keys or
 production data are included. The existing production installation is unchanged.
 
 - `collector.py`: a single configured unit and instance; private state plus an
-  optional public output directory. Directory ownership must be provisioned by
-  the future installer. The published file is 0640 inside a dedicated directory;
+  optional public output directory. Directory ownership is provisioned by the YunoHost lifecycle scripts. The published file is 0640 inside a dedicated directory;
   the web server must only serve it behind the intended access control.
 - `discover.py`: read-only YunoHost discovery by installed service name and
   the `peertube_url` setting. It lists multiple candidates. The `--manifest` option emits the filtered
   runner index used by the dashboard. Run only on a test YunoHost machine
   with appropriate permissions. Never run as a web request handler.
-- `web/`: dashboard source, CSS and Souverain favicon. Optional local font files
+- `web/`: dashboard source, CSS and Souverain favicon. Local font files
   and the official PeerTube SVG are provisioned once during development,
   checksum-locked and versioned with their license notices. See [assets](ASSETS.md).
   Browser checks deliberately use no external assets.
@@ -38,32 +37,23 @@ python3 -m venv .venv
 
 `CHROMIUM_PATH` may point to an existing compatible Chromium executable.
 The tests use synthetic journal events and mocked systemd/YunoHost commands.
-They do not demonstrate real systemd permissions, installation or restoration.
+They do not themselves demonstrate real systemd permissions, installation or restoration. See [validation](VALIDATION.md) for separate real-machine checks.
 
 ## Remaining release gates
 
-- Validate the dedicated collector account and systemd sandbox on Debian/YunoHost;
-  see [security design](SECURITY-DESIGN.md) for journal access limitations.
-- Provision the per-runner directories and timers and test the multi-runner
-  interface with actual systemd services.
-- Handle journal rotation and long-running history with a documented policy.
-- Import and verify the checksum-locked graphical assets (see [assets](ASSETS.md));
-  confirm the favicon redistribution terms and test the release offline.
-- Run the prepared CI on Codeberg, complete the [accessibility audit](ACCESSIBILITY.md)
-  and full packaging lifecycle tests.
-- No production migration or public release until these gates are addressed.
+See [VALIDATION.md](VALIDATION.md) for observed results and outstanding checks,
+including the official package checker, rollback, migration, accessibility,
+redistribution rights and CI. No production migration or public release yet.
 
 ## Multi-runner interface
 
-The installer must generate `runners.json` using `discover.py --manifest`
-with appropriate privileges and publish it atomically, owned by root and
-readable by Nginx. Each entry contains only the validated local service
+The privileged lifecycle scripts use `provision_runners.py` and discovery to
+generate `runners.json` atomically, owned by root and readable by Nginx. Each entry contains only the validated local service
 identifier (without `.service`) and instance origin. No tokens or raw logs.
 The web application reads `runners.json` and `runners/<id>/monitor.json` from
 the same origin. Nginx must map those paths to the dedicated public directory
-behind the YunoHost permission, without exposing other files. The index is not
-a live discovery service; the future installer must refresh it when runners
-are added, removed or reconfigured.
+behind the YunoHost permission, without exposing other files. The index is not a live discovery service; it is refreshed during install,
+upgrade and restore. New runners are not automatically discovered every hour.
 
 Only the selected runner's snapshot is fetched. One runner requires no user
 selection; zero runners displays a clear message. Switching clears the previous
