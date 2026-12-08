@@ -33,8 +33,11 @@ Les données et adresses privées des machines de test ne sont pas publiées.
   données testées, mais aucun import de production n'a été exécuté.
 - Vérifier l'accessibilité manuellement sur les ressources réelles et avec une
   technologie d'assistance. Aucune conformité WCAG/RGAA n'est déclarée.
-- Vérifier les droits de redistribution des ressources, notamment le favicon,
-  et finaliser les mentions des licences. Activer et exécuter la CI Codeberg.
+- Autorisation de redistribution du favicon avec le logiciel confirmée par
+  le responsable du projet le 8 décembre 2026. Mentions réunies dans
+  [NOTICE.md](../NOTICE.md). Vérifier leur inclusion dans les archives finales,
+  ainsi que les textes de licences et les attributions des ressources tierces.
+  Activer et exécuter la CI Codeberg.
 - Mettre à jour la version affichée et les documents lors de la publication ;
   conserver le dépôt de référence Codeberg et le miroir GitHub synchronisés.
 

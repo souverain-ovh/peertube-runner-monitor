@@ -12,13 +12,16 @@ qu'à l'initiative de l'utilisateur.
 | Libre Baskerville | [Google Fonts](https://github.com/google/fonts/tree/1179807583d55291a13604e30b6affd988d08bb4/ofl/librebaskerville) | SIL OFL 1.1 |
 | Source Sans 3 | [Google Fonts](https://github.com/google/fonts/tree/1179807583d55291a13604e30b6affd988d08bb4/ofl/sourcesans3) | SIL OFL 1.1 |
 | Logo PeerTube | [SVG original](https://joinpeertube.org/img/logo.svg), [documentation officielle](https://docs.joinpeertube.org/#logo) | © Framasoft, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| Favicon Souverain | Fichier fourni par le responsable du projet | Autorisation de redistribution à confirmer avant publication |
+| Favicon Souverain | Fichier fourni par le responsable du projet | Autorisation distincte de redistribution avec le logiciel ([NOTICE.md](../NOTICE.md)) |
 
 Les trois fichiers OFL d'origine, avec mentions de copyright, accompagnent les
 polices dans `web/fonts/`. Les polices et le logo sont conservés sans modification
 binaire ; les dimensions du logo sont réglées par CSS. L'usage du logo ne signifie
 pas que Framasoft approuve ou maintient cette application indépendante.
 La double licence du code ne remplace pas les licences de ces ressources.
+Le responsable du projet a confirmé le 8 décembre 2026 la redistribution du
+logo Souverain avec le logiciel, y compris par des tiers. Les conditions
+sont précisées dans [NOTICE.md](../NOTICE.md).
 
 ## Importation et vérification
 
@@ -50,4 +53,5 @@ Fonts are pinned to an upstream Git revision and include their original OFL
 notices. The unmodified PeerTube logo is credited to Framasoft (CC BY-SA 4.0).
 All eight files are checksum-locked locally; the project release must include
 them, with no asset downloads at installation or browser runtime. Favicon
-redistribution terms still require confirmation before public release.
+redistribution with the software is permitted under the separate terms in
+[NOTICE.md](../NOTICE.md).

@@ -54,8 +54,9 @@ GitHub is intended as a mirror.
 
 ## Licences / licenses
 
-Distribution du code prévue au choix du destinataire sous ALF à la French v1.789
-(`LICENSE-ALF.md`) ou GNU GPL v3 (`LICENSE`). Le manifeste YunoHost déclare
-GPL-3.0-only. La formalisation des droits de redistribution reste une condition
-préalable à la publication. Les ressources tierces conservent leurs licences
-propres, détaillées dans [ASSETS.md](docs/ASSETS.md).
+Le code est proposé au choix du destinataire sous ALF à la French v1.789
+([LICENSE-ALF.md](LICENSE-ALF.md)) ou GNU GPL v3 uniquement ([LICENSE](LICENSE)).
+Le manifeste YunoHost déclare `GPL-3.0-only`. Le logo Souverain bénéficie d'une
+autorisation distincte de redistribution avec le logiciel, sans modification.
+Les ressources tierces conservent leurs licences propres. Voir les
+[mentions de licences](NOTICE.md) et la [provenance des ressources](docs/ASSETS.md).

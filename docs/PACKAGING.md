@@ -76,7 +76,9 @@ Installation neuve avec logo et mise à jour validées sur YunoHost 12.1.43.
 5. Mise à jour, changement de configuration, rollback, backup/restore (dont
    cohérence à chaud et remappage UID/GID), remove et purge ; vérifier que le
    runner et l'installation v1.1.0 ne sont jamais modifiés.
-6. Documentation et tests de package complets, droits favicon, publication.
+6. Documentation et tests de package complets, inclusion des mentions
+   [NOTICE.md](../NOTICE.md) dans les distributions, publication. L'autorisation
+   de redistribution du favicon avec le logiciel a été confirmée.
 
 Références : https://doc.yunohost.org/dev/packaging/manifest/ ;
 https://doc.yunohost.org/dev/packaging/resources/ ;

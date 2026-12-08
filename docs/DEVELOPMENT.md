@@ -43,7 +43,9 @@ They do not themselves demonstrate real systemd permissions, installation or res
 
 See [VALIDATION.md](VALIDATION.md) for observed results and outstanding checks,
 including the official package checker, rollback, migration, accessibility,
-redistribution rights and CI. No production migration or public release yet.
+license notice inclusion in release archives and CI. See [NOTICE.md](../NOTICE.md)
+for the separate favicon permission and third-party licenses. No production
+migration or public release yet.
 
 ## Multi-runner interface
 
