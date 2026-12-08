@@ -2,7 +2,7 @@
 
 ## Scope
 
-Development candidate 2.0.0-dev, extracted from the tested 1.1.0 core and packaged for YunoHost (2.0.0~ynh4).
+Development candidate 2.0.0-dev, extracted from the tested 1.1.0 core and packaged for YunoHost (2.0.0~ynh5).
 No two-server migration scripts, personal hostnames, tokens, private keys or
 production data are included. The existing production installation is unchanged.
 

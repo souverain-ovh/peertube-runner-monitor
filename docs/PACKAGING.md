@@ -1,4 +1,4 @@
-# Paquet YunoHost — prototype local 2.0.0~ynh4
+# Paquet YunoHost — prototype local 2.0.0~ynh5
 
 Cible initiale : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1.
 Le paquet n'est pas publié, ni accepté dans le catalogue. Le dépôt contient
@@ -11,13 +11,18 @@ Voir [VALIDATION.md](VALIDATION.md) pour les résultats observés et les limites
 - Un paquet `peertube_runner_monitor` peut superviser plusieurs runners.
 - Compte système du même nom, géré par YunoHost. Aucun accès SSH/SFTP.
 - `/var/www/peertube_runner_monitor` : code root, configurations privées,
-  site statique et seules copies JSON destinées au serveur web.
+  site statique et seules copies JSON destinées au serveur web. Depuis ynh5,
+  racine root:groupe applicatif 0750, ACL de traversée seule pour www-data.
+  L’ACL est réappliquée à chaque configuration (install, upgrade, restore).
+  Les configurations et historiques restent inaccessibles à www-data.
 - `/var/lib/peertube_runner_monitor` : historique privé, un sous-répertoire
   par runner, conservé par YunoHost sauf purge explicite.
 - Les unités `peertube_runner_monitor@<runner>.service/.timer` sont distinctes
   des unités de transcodage et du prototype autonome précédent.
 - Accès web initialement réservé au groupe admins, permission protégée contre
   l'ajout de visiteurs. Pas de service HTTP ou port supplémentaire.
+  `sso = "not_relevant"` indique l’absence de comptes propres à l’application ;
+  SSOwat continue de contrôler l’accès via la permission principale.
 - Nginx : liste blanche de chemins, pas de suivi des liens symboliques,
   pas de listing, cache interdit, CSP restrictive. URL sous un chemin non racine
   composé de lettres, chiffres, tirets, underscores (ex. /runner-monitor).
@@ -92,4 +97,12 @@ car ce script n'est pas implémenté. Le linter, l'installation sous-chemin,
 la sauvegarde/restauration et la mise à jour de la même version restent actifs.
 L'appel Nginx est explicite dans les scripts install, upgrade et restore pour
 permettre au Package Checker de reconnaître l'application web. Aucun résultat
-du Package Checker n'est revendiqué tant que les tests n'ont pas été exécutés.
+du Package Checker n'est revendiqué sans exécution effective.
+
+Premier passage ynh4 sur YunoHost 12.1.43 ARM64 : installation et
+réinstallation fonctionnelles, avertissement sur la racine 0755 ;
+backup/restore (dont restauration sur système vierge) et upgrade réussis.
+Linter initial bloqué par jsonschema, puis exécuté avec signalements nom,
+NGINX et SSO. ynh5 traite ces points, conserve le confinement systemd
+existant et le README autonome, et installe NOTICE.md. La validation
+réelle des nouvelles permissions et des en-têtes reste à effectuer.

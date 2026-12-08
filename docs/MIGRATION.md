@@ -1,6 +1,6 @@
 # Migration depuis le moniteur autonome 1.1.0
 
-Procédure de préparation pour le candidat 2.0.0~ynh4. La compatibilité des
+Procédure de préparation pour le candidat 2.0.0~ynh5. La compatibilité des
 copies d'historique a été vérifiée avec et sans anciens journaux systemd ;
 l'import dans le paquet natif et la bascule réelle restent à valider.
 Ce document ne constitue pas une instruction de mise en production immédiate.

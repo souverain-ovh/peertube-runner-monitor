@@ -1,6 +1,6 @@
 # PeerTube Runner Monitor
 
-**Version de développement 2.0.0-dev — paquet YunoHost 2.0.0~ynh4.**
+**Version de développement 2.0.0-dev — paquet YunoHost 2.0.0~ynh5.**
 Candidat local en cours de validation, non publié dans le catalogue YunoHost.
 
 Tableau de bord indépendant pour suivre les contributions des runners distants

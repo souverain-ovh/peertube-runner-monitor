@@ -57,3 +57,15 @@ les sauvegardes pour le retour arrière.
 
 Ce plan n'est pas encore une procédure de migration validée sur une installation
 native réelle. Ne pas l'utiliser comme une migration automatique.
+
+## Premier passage Package Checker (ynh4, 8 décembre 2026)
+
+Sur Debian 12 ARM64 / YunoHost 12.1.43 en conteneur Incus : installation
+et réinstallation fonctionnelles avec signalement de la racine 0755 ;
+sauvegarde/restauration (y compris sur système vierge) et mise à jour
+vers la même version réussies. Linter initialement bloqué par jsonschema,
+puis exécuté avec signalements nom, Nginx, SSO et absence du catalogue.
+Le scénario n'incluait aucun runner actif. Le candidat ynh5 corrige
+les permissions, le manifeste et les en-têtes ; son passage complet
+reste à réaliser. Les anciens résultats ci-dessus ne sont pas une
+validation du nouveau candidat.

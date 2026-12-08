@@ -21,7 +21,7 @@ class RestorePermissionTests(unittest.TestCase):
                 data / runner,
             ):
                 folder.mkdir(parents=True)
-            paths = [install / name for name in SOURCES]
+            paths = [install / name for name in (*SOURCES, 'NOTICE.md')]
             paths += [web / name for name in WEB]
             paths += [
                 web / 'fonts' / (font + suffix) for font in FONTS for suffix in ('.ttf', '-OFL.txt')
@@ -42,10 +42,10 @@ class RestorePermissionTests(unittest.TestCase):
             def mode(path):
                 return stat.S_IMODE(path.stat().st_mode)
 
-            self.assertEqual(mode(install), 0o755)
+            self.assertEqual(mode(install), 0o750)
             self.assertEqual(mode(web), 0o755)
             self.assertEqual(mode(web / 'index.html'), 0o644)
-            self.assertEqual(mode(install / 'collector.py'), 0o644)
+            self.assertEqual(mode(install / 'collector.py'), 0o640)
             self.assertEqual(mode(install / 'config'), 0o750)
             self.assertEqual(mode(data / runner), 0o700)
             self.assertEqual(mode(data / runner / 'state.json'), 0o600)

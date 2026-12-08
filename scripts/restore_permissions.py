@@ -55,12 +55,17 @@ def normalize(install, data, uid, gid, web_gid, *, root_uid=0, root_gid=0):
     config = install / 'config'
     public = web / 'runners'
     # Lock down parents before traversing their children.
-    for path in (install, web, web / 'fonts', public):
+    fix(install, root_uid, gid, 0o750, directory=True)
+    for path in (web, web / 'fonts', public):
         fix(path, root_uid, root_gid, 0o755, directory=True)
     for path in (config, data):
         fix(path, root_uid, gid, 0o750, directory=True)
     for name in SOURCES:
-        fix(install / name, root_uid, root_gid, 0o644)
+        if name.endswith('.py'):
+            fix(install / name, root_uid, gid, 0o640)
+        else:
+            fix(install / name, root_uid, root_gid, 0o644)
+    fix(install / 'NOTICE.md', root_uid, root_gid, 0o644, optional=True)
     for name in WEB:
         fix(web / name, root_uid, root_gid, 0o644)
     for name in FONTS:
