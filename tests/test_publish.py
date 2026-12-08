@@ -16,7 +16,22 @@ class PublishTests(unittest.TestCase):
             public.mkdir()
             config = base / 'config.json'
             config.write_text(json.dumps(CONFIG))
-            with patch.object(c, 'journal_events', return_value=example_events()), patch.object(c, 'service_status', return_value=SERVICE), patch('sys.argv', ['collector.py', '--state-dir', str(private), '--config', str(config), '--publish-dir', str(public)]):
+            with (
+                patch.object(c, 'journal_events', return_value=example_events()),
+                patch.object(c, 'service_status', return_value=SERVICE),
+                patch(
+                    'sys.argv',
+                    [
+                        'collector.py',
+                        '--state-dir',
+                        str(private),
+                        '--config',
+                        str(config),
+                        '--publish-dir',
+                        str(public),
+                    ],
+                ),
+            ):
                 c.main()
             self.assertEqual([p.name for p in public.iterdir()], ['monitor.json'])
             self.assertEqual((private / 'state.json').stat().st_mode & 0o777, 0o600)
@@ -29,5 +44,11 @@ class PublishTests(unittest.TestCase):
             private = Path(root)
             public = private / 'public'
             public.mkdir()
-            with patch('sys.argv', ['collector.py', '--state-dir', str(private), '--publish-dir', str(public)]), self.assertRaises(SystemExit):
+            with (
+                patch(
+                    'sys.argv',
+                    ['collector.py', '--state-dir', str(private), '--publish-dir', str(public)],
+                ),
+                self.assertRaises(SystemExit),
+            ):
                 c.main()

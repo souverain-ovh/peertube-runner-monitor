@@ -234,3 +234,10 @@ id_ed25519*
 *.tar
 *.tar.gz
 *.sha256
+
+# Outils de développement locaux
+/node_modules/
+/.venv/
+
+# Fichiers système macOS
+.DS_Store

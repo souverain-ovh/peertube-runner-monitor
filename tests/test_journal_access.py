@@ -1,4 +1,5 @@
 """Contrôles des erreurs de lecture du journal, sans systemd réel."""
+
 import json
 import subprocess
 import unittest
@@ -20,12 +21,17 @@ class JournalAccessTests(unittest.TestCase):
 
     def test_empty_success_is_valid(self):
         with patch.object(c.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)):
-            self.assertEqual(list(c.journal_events(CONFIG['unit'], INSTANCE, None, NOW // 1_000_000)), [])
+            self.assertEqual(
+                list(c.journal_events(CONFIG['unit'], INSTANCE, None, NOW // 1_000_000)), []
+            )
 
     def test_normal_event(self):
         def run(*args, **kwargs):
-            row = {'MESSAGE': f'[{INSTANCE}] Finished processing job of type vod-hls-transcoding: {JOB}',
-                   '__CURSOR': 'cursor', '__REALTIME_TIMESTAMP': str(NOW)}
+            row = {
+                'MESSAGE': f'[{INSTANCE}] Finished processing job of type vod-hls-transcoding: {JOB}',
+                '__CURSOR': 'cursor',
+                '__REALTIME_TIMESTAMP': str(NOW),
+            }
             kwargs['stdout'].write(json.dumps(row).encode() + b'\n')
             return subprocess.CompletedProcess(args[0], 0)
 

@@ -16,17 +16,29 @@ BASE = f"https://raw.githubusercontent.com/google/fonts/{REVISION}/ofl/"
 LOGO_URL = "https://joinpeertube.org/img/logo.svg"
 FONTS = {
     "web/fonts/LibreCaslonDisplay.ttf": (
-        "librecaslondisplay/LibreCaslonDisplay-Regular.ttf", "85304456a69e0d6bb48255cf8ce73f86dc471f3d"),
+        "librecaslondisplay/LibreCaslonDisplay-Regular.ttf",
+        "85304456a69e0d6bb48255cf8ce73f86dc471f3d",
+    ),
     "web/fonts/LibreCaslonDisplay-OFL.txt": (
-        "librecaslondisplay/OFL.txt", "80e580640e38632d712deebc31a592dee686ec92"),
+        "librecaslondisplay/OFL.txt",
+        "80e580640e38632d712deebc31a592dee686ec92",
+    ),
     "web/fonts/LibreBaskerville.ttf": (
-        "librebaskerville/LibreBaskerville%5Bwght%5D.ttf", "eae4eba83203138da3a3a7603b598b7ebc5a5238"),
+        "librebaskerville/LibreBaskerville%5Bwght%5D.ttf",
+        "eae4eba83203138da3a3a7603b598b7ebc5a5238",
+    ),
     "web/fonts/LibreBaskerville-OFL.txt": (
-        "librebaskerville/OFL.txt", "92b1e6ca1cfa6f9dfe4ec67468596606fc334c4f"),
+        "librebaskerville/OFL.txt",
+        "92b1e6ca1cfa6f9dfe4ec67468596606fc334c4f",
+    ),
     "web/fonts/SourceSans3.ttf": (
-        "sourcesans3/SourceSans3%5Bwght%5D.ttf", "d259aa494fe7117141a2752a998a52c172bbd42b"),
+        "sourcesans3/SourceSans3%5Bwght%5D.ttf",
+        "d259aa494fe7117141a2752a998a52c172bbd42b",
+    ),
     "web/fonts/SourceSans3-OFL.txt": (
-        "sourcesans3/OFL.txt", "50ee76cf00fbfe42fb7c74a9b95c9508dec5bb8f"),
+        "sourcesans3/OFL.txt",
+        "50ee76cf00fbfe42fb7c74a9b95c9508dec5bb8f",
+    ),
 }
 LOGO = "web/peertube-logo.svg"
 FAVICON = "web/favicon.png"
@@ -48,7 +60,16 @@ def validate_svg(data):
         raise ValueError("Ressource non SVG")
     for node in root.iter():
         name = node.tag.rsplit("}", 1)[-1].lower()
-        if name in {"script", "foreignobject", "image", "feimage", "a", "animate", "animatetransform", "set"}:
+        if name in {
+            "script",
+            "foreignobject",
+            "image",
+            "feimage",
+            "a",
+            "animate",
+            "animatetransform",
+            "set",
+        }:
             raise ValueError(f"Élément SVG interdit : {name}")
         values = list(node.attrib.values()) + [node.text or ""]
         for key, value in node.attrib.items():
@@ -76,8 +97,10 @@ def manifest(files):
     return {
         "format": 1,
         "fonts_revision": REVISION,
-        "files": {path: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
-                  for path, data in sorted(files.items())},
+        "files": {
+            path: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+            for path, data in sorted(files.items())
+        },
     }
 
 
@@ -93,12 +116,31 @@ def check(root):
 
 
 def download(url, target):
-    subprocess.run([
-        "curl", "--fail", "--silent", "--show-error", "--location",
-        "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "10",
-        "--max-time", "90", "--max-filesize", "4000000", "--retry", "2", url,
-        "-o", str(target),
-    ], check=True)
+    subprocess.run(
+        [
+            "curl",
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "--connect-timeout",
+            "10",
+            "--max-time",
+            "90",
+            "--max-filesize",
+            "4000000",
+            "--retry",
+            "2",
+            url,
+            "-o",
+            str(target),
+        ],
+        check=True,
+    )
     return target.read_bytes()
 
 
@@ -129,7 +171,9 @@ def prepare(root):
     for path, data in files.items():
         if path != FAVICON:
             (root / path).write_bytes(data)
-    (root / LOCK).write_text(json.dumps(manifest(files), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (root / LOCK).write_text(
+        json.dumps(manifest(files), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     check(root)
     print("OK : polices figées, licences et logo importés ; 8 ressources contrôlées.")
 

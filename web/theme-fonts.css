@@ -1,22 +1,22 @@
 /* Polices locales, sous licence SIL OFL 1.1 ; voir les licences dans fonts/. */
 @font-face {
-  font-family: "Libre Caslon Display";
+  font-family: 'Libre Caslon Display';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("fonts/LibreCaslonDisplay.ttf") format("truetype");
+  src: url('fonts/LibreCaslonDisplay.ttf') format('truetype');
 }
 @font-face {
-  font-family: "Libre Baskerville";
+  font-family: 'Libre Baskerville';
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("fonts/LibreBaskerville.ttf") format("truetype");
+  src: url('fonts/LibreBaskerville.ttf') format('truetype');
 }
 @font-face {
-  font-family: "Source Sans 3";
+  font-family: 'Source Sans 3';
   font-style: normal;
   font-weight: 200 900;
   font-display: swap;
-  src: url("fonts/SourceSans3.ttf") format("truetype");
+  src: url('fonts/SourceSans3.ttf') format('truetype');
 }

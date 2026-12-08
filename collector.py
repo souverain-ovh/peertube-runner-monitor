@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Collect normalized runner events from a local systemd journal (schema 1)."""
+
 import argparse
 import datetime as dt
 import fcntl
@@ -25,9 +26,9 @@ CONNECTIONS = {'connected', 'connect_error', 'disconnected', 'exit'}
 
 
 def iso(us):
-    return dt.datetime.fromtimestamp(
-        us / 1_000_000, dt.timezone.utc
-    ).isoformat(timespec='milliseconds')
+    return dt.datetime.fromtimestamp(us / 1_000_000, dt.timezone.utc).isoformat(
+        timespec='milliseconds'
+    )
 
 
 def load_json(path):
@@ -44,9 +45,16 @@ def validate_config(config):
     url = urlsplit(instance)
     if not re.fullmatch(r'peertube_remote_runner(?:__\d+)?\.service', unit):
         raise ValueError('Unsupported systemd unit')
-    if (url.scheme not in ('http', 'https') or not url.hostname
-            or url.username or url.password or url.path or url.query or url.fragment
-            or any(c.isspace() or ord(c) < 32 for c in instance)):
+    if (
+        url.scheme not in ('http', 'https')
+        or not url.hostname
+        or url.username
+        or url.password
+        or url.path
+        or url.query
+        or url.fragment
+        or any(c.isspace() or ord(c) < 32 for c in instance)
+    ):
         raise ValueError('Expected an instance origin without credentials or path')
     # Reject malformed ports as well.
     _ = url.port
@@ -61,11 +69,20 @@ def parse(row, instance):
     prefix = re.escape(instance)
     job = re.search(
         r'\[' + prefix + r'\] (Processing|Finished processing) job of type '
-        r'([a-z0-9-]+): (' + UUID + r')\b', msg, re.I,
+        r'([a-z0-9-]+): (' + UUID + r')\b',
+        msg,
+        re.I,
     )
     video = re.search(
-        r'Downloading input file ' + prefix + r'/api/v1/runners/jobs/('
-        + UUID + r')/files/videos/(' + UUID + r')\b', msg, re.I,
+        r'Downloading input file '
+        + prefix
+        + r'/api/v1/runners/jobs/('
+        + UUID
+        + r')/files/videos/('
+        + UUID
+        + r')\b',
+        msg,
+        re.I,
     )
     if job:
         kind = 'finished' if job[1].lower().startswith('finished') else 'started'
@@ -83,9 +100,11 @@ def parse(row, instance):
     else:
         return None
     return {
-        'cursor': row['__CURSOR'], 'us': int(row['__REALTIME_TIMESTAMP']),
+        'cursor': row['__CURSOR'],
+        'us': int(row['__REALTIME_TIMESTAMP']),
         'invocation': row.get('_SYSTEMD_INVOCATION_ID', ''),
-        'process': f"{row.get('_BOOT_ID', '')}:{row.get('_PID', '')}", **data,
+        'process': f"{row.get('_BOOT_ID', '')}:{row.get('_PID', '')}",
+        **data,
     }
 
 
@@ -113,9 +132,17 @@ def atomic_json(path, data, mode=0o600):
 
 def service_status(unit):
     raw = subprocess.run(
-        ['systemctl', 'show', unit, '--no-pager',
-         '--property=LoadState,ActiveState,SubState,MainPID,InvocationID'],
-        check=True, capture_output=True, text=True, timeout=15,
+        [
+            'systemctl',
+            'show',
+            unit,
+            '--no-pager',
+            '--property=LoadState,ActiveState,SubState,MainPID,InvocationID',
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
     ).stdout
     result = dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
     required = {'LoadState', 'ActiveState', 'SubState', 'MainPID', 'InvocationID'}
@@ -142,7 +169,8 @@ def snapshot(events, service, now_us, instance, history_since):
             start = starts.get(key)
             elapsed = event['us'] - start if start is not None else -1
             done[job] = {
-                'id': job, 'type': event['type'],
+                'id': job,
+                'type': event['type'],
                 'started_at': iso(start) if elapsed >= 0 else None,
                 'finished_at': iso(event['us']),
                 'duration_seconds': round(elapsed / 1_000_000, 3) if elapsed >= 0 else None,
@@ -152,23 +180,31 @@ def snapshot(events, service, now_us, instance, history_since):
         job['video_id'] = videos.get(job['id'])
     durations = [j['duration_seconds'] for j in jobs if j['duration_seconds'] is not None]
     inv = service['InvocationID']
-    active = (service['ActiveState'] == 'active' and service['SubState'] == 'running'
-              and service['MainPID'] != '0')
+    active = (
+        service['ActiveState'] == 'active'
+        and service['SubState'] == 'running'
+        and service['MainPID'] != '0'
+    )
     current = [e for e in connections if inv and e['invocation'] == inv]
     latest = current[-1] if current else None
     success = next((e for e in reversed(connections) if e['kind'] == 'connected'), None)
     return {
-        'schema_version': 1, 'collected_at': iso(now_us), 'instance': instance,
-        'hostname': socket.gethostname(), 'history_since': history_since,
+        'schema_version': 1,
+        'collected_at': iso(now_us),
+        'instance': instance,
+        'hostname': socket.gethostname(),
+        'history_since': history_since,
         'service': {
-            'active_state': service['ActiveState'], 'sub_state': service['SubState'],
+            'active_state': service['ActiveState'],
+            'sub_state': service['SubState'],
             'running': active,
             'last_connection_event': latest['kind'] if latest and active else None,
             'last_connection_event_at': iso(latest['us']) if latest and active else None,
             'last_successful_connection_at': iso(success['us']) if success else None,
         },
         'totals': {
-            'finished_jobs': len(jobs), 'by_type': dict(Counter(j['type'] for j in jobs)),
+            'finished_jobs': len(jobs),
+            'by_type': dict(Counter(j['type'] for j in jobs)),
             'duration_seconds': round(sum(durations), 3) if durations else None,
             'jobs_with_duration': len(durations),
             'distinct_video_ids_observed': len({j['video_id'] for j in jobs if j['video_id']}),
@@ -179,16 +215,26 @@ def snapshot(events, service, now_us, instance, history_since):
 
 
 def journal_events(unit, instance, since, until):
-    args = ['journalctl', '-u', unit, '--no-pager', '--output=json',
-            '--output-fields=MESSAGE,_BOOT_ID,_PID,_SYSTEMD_INVOCATION_ID',
-            f'--until=@{until}']
+    args = [
+        'journalctl',
+        '-u',
+        unit,
+        '--no-pager',
+        '--output=json',
+        '--output-fields=MESSAGE,_BOOT_ID,_PID,_SYSTEMD_INVOCATION_ID',
+        f'--until=@{until}',
+    ]
     if since is not None:
         args.append(f'--since=@{since}')
     # Spool to a temporary file rather than retaining raw logs in Python memory.
     # The service timeout and bounded read below fail without deleting history.
     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as diagnostics:
         subprocess.run(
-            args, check=True, stdout=output, stderr=diagnostics, timeout=80,
+            args,
+            check=True,
+            stdout=output,
+            stderr=diagnostics,
+            timeout=80,
             env={**os.environ, 'LC_ALL': 'C'},
         )
         # journalctl may exit successfully even if the caller cannot read the
@@ -211,9 +257,15 @@ def collect(directory, config):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state_path = directory / 'state.json'
         output = directory / 'monitor.json'
-        state = load_json(state_path) if state_path.exists() else {
-            'schema_version': 1, 'events': [], 'last_scan_us': 0,
-        }
+        state = (
+            load_json(state_path)
+            if state_path.exists()
+            else {
+                'schema_version': 1,
+                'events': [],
+                'last_scan_us': 0,
+            }
+        )
         if state['schema_version'] != 1 or not isinstance(state['events'], list):
             raise ValueError('Unsupported state schema')
         if state.get('source') not in (None, config):
@@ -239,15 +291,22 @@ def collect(directory, config):
         history_since = state.get('history_since') or (old or {}).get('history_since')
         if not history_since and ordered:
             history_since = iso(ordered[0]['us'])
-        data = snapshot(ordered, service_status(config['unit']), now,
-                        config['instance'], history_since)
+        data = snapshot(
+            ordered, service_status(config['unit']), now, config['instance'], history_since
+        )
         data['unit'] = config['unit']
         if old and not {j['id'] for j in old['jobs']} <= {j['id'] for j in data['jobs']}:
             raise ValueError('Previously observed jobs missing; refusing to replace history')
-        atomic_json(state_path, {
-            'schema_version': 1, 'source': config, 'history_since': history_since,
-            'last_scan_us': cutoff * 1_000_000, 'events': ordered,
-        })
+        atomic_json(
+            state_path,
+            {
+                'schema_version': 1,
+                'source': config,
+                'history_since': history_since,
+                'last_scan_us': cutoff * 1_000_000,
+                'events': ordered,
+            },
+        )
         atomic_json(output, data)
         return data
 
@@ -261,7 +320,12 @@ def main():
     if args.publish_dir is not None:
         private = args.state_dir.resolve()
         public = args.publish_dir.resolve(strict=True)
-        if not public.is_dir() or private == public or private in public.parents or public in private.parents:
+        if (
+            not public.is_dir()
+            or private == public
+            or private in public.parents
+            or public in private.parents
+        ):
             parser.error('Public and private data directories must be separate')
     data = collect(args.state_dir, load_json(args.config))
     if args.publish_dir is not None:
