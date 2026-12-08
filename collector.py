@@ -179,15 +179,22 @@ def snapshot(events, service, now_us, instance, history_since):
 
 
 def journal_events(unit, instance, since, until):
-    args = ['journalctl', '-u', unit, '--no-pager', '--quiet', '--output=json',
+    args = ['journalctl', '-u', unit, '--no-pager', '--output=json',
             '--output-fields=MESSAGE,_BOOT_ID,_PID,_SYSTEMD_INVOCATION_ID',
             f'--until=@{until}']
     if since is not None:
         args.append(f'--since=@{since}')
     # Spool to a temporary file rather than retaining raw logs in Python memory.
     # The service timeout and bounded read below fail without deleting history.
-    with tempfile.TemporaryFile() as output:
-        subprocess.run(args, check=True, stdout=output, stderr=subprocess.DEVNULL, timeout=80)
+    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as diagnostics:
+        subprocess.run(
+            args, check=True, stdout=output, stderr=diagnostics, timeout=80,
+            env={**os.environ, 'LC_ALL': 'C'},
+        )
+        # journalctl may exit successfully even if the caller cannot read the
+        # system journal. Fail closed on diagnostics, without exposing raw logs.
+        if diagnostics.tell():
+            raise RuntimeError('Journal query reported diagnostics; check journal access')
         if output.tell() > MAX_BYTES:
             raise ValueError('Journal query exceeds safety limit; narrow initial history')
         output.seek(0)
@@ -257,7 +264,7 @@ def main():
             parser.error('Public and private data directories must be separate')
     data = collect(args.state_dir, load_json(args.config))
     if args.publish_dir is not None:
-        atomic_json(public / 'monitor.json', data, mode=0o644)
+        atomic_json(public / 'monitor.json', data, mode=0o640)
     print(json.dumps({'running': data['service']['running'], **data['totals']}, indent=2))
 
 

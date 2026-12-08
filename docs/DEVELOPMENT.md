@@ -8,7 +8,7 @@ production data are included. The existing production installation is unchanged.
 
 - `collector.py`: a single configured unit and instance; private state plus an
   optional public output directory. Directory ownership must be provisioned by
-  the future installer. The public file is 0644 inside a dedicated directory;
+  the future installer. The published file is 0640 inside a dedicated directory;
   the web server must only serve it behind the intended access control.
 - `discover.py`: read-only YunoHost discovery by installed service name and
   the `peertube_url` setting. It lists multiple candidates but does not yet
@@ -42,7 +42,8 @@ They do not demonstrate real systemd permissions, installation or restoration.
 
 ## Remaining release gates
 
-- Isolate journal privileges from the web server; validate on Debian/YunoHost.
+- Validate the dedicated collector account and systemd sandbox on Debian/YunoHost;
+  see [security design](SECURITY-DESIGN.md) for journal access limitations.
 - Add isolated state and a dashboard selection mechanism for multiple runners.
 - Handle journal rotation and long-running history with a documented policy.
 - Pin and audit graphical assets, including third-party license notices.

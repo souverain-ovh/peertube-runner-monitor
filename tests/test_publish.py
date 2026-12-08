@@ -20,7 +20,7 @@ class PublishTests(unittest.TestCase):
                 c.main()
             self.assertEqual([p.name for p in public.iterdir()], ['monitor.json'])
             self.assertEqual((private / 'state.json').stat().st_mode & 0o777, 0o600)
-            self.assertEqual((public / 'monitor.json').stat().st_mode & 0o777, 0o644)
+            self.assertEqual((public / 'monitor.json').stat().st_mode & 0o777, 0o640)
             self.assertEqual(c.load_json(public / 'monitor.json')['totals']['finished_jobs'], 1)
 
     def test_overlapping_dirs_rejected(self):

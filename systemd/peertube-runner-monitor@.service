@@ -1,0 +1,30 @@
+[Unit]
+Description=PeerTube Runner Monitor - local collection (%i)
+After=systemd-journald.service
+
+[Service]
+Type=oneshot
+User=prm-collector
+Group=prm-collector
+SupplementaryGroups=systemd-journal
+UMask=0077
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/peertube-runner-monitor/collector.py --config /etc/peertube-runner-monitor/%i.json --state-dir /var/lib/peertube-runner-monitor/%i --publish-dir /var/lib/peertube-runner-monitor-public/%i
+TimeoutStartSec=120
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+ReadWritePaths=/var/lib/peertube-runner-monitor/%i /var/lib/peertube-runner-monitor-public/%i
