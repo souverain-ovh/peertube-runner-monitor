@@ -15,9 +15,9 @@ production data are included. The existing production installation is unchanged.
   runner index used by the dashboard. Run only on a test YunoHost machine
   with appropriate permissions. Never run as a web request handler.
 - `web/`: dashboard source, CSS and Souverain favicon. Optional local font files
-  and the official PeerTube SVG are not included. They must be provisioned with
-  verified upstream versions, checksums and licensing before release. Browser
-  checks deliberately use no external assets.
+  and the official PeerTube SVG are provisioned once during development,
+  checksum-locked and versioned with their license notices. See [assets](ASSETS.md).
+  Browser checks deliberately use no external assets.
 
 ## Tests
 
@@ -47,7 +47,8 @@ They do not demonstrate real systemd permissions, installation or restoration.
 - Provision the per-runner directories and timers and test the multi-runner
   interface with actual systemd services.
 - Handle journal rotation and long-running history with a documented policy.
-- Pin and audit graphical assets, including third-party license notices.
+- Import and verify the checksum-locked graphical assets (see [assets](ASSETS.md));
+  confirm the favicon redistribution terms and test the release offline.
 - Add linting, CI, accessibility checks and full packaging lifecycle tests.
 - No production migration or public release until these gates are addressed.
 
