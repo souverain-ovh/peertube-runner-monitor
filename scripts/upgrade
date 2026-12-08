@@ -1,7 +1,7 @@
 #!/bin/bash
-source _common.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh" || exit 1
 source /usr/share/yunohost/helpers
-prm_assert_paths
+prm_assert_paths || exit 1
 ynh_script_progression "Updating monitor only..."
 prm_stop_timers
 prm_copy_sources
