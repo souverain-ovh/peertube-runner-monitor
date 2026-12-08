@@ -28,7 +28,8 @@ Le [guide du paquet](docs/PACKAGING.md) décrit le cycle de vie, les chemins et
 les limitations. Voir aussi les [résultats de validation](docs/VALIDATION.md),
 les [contrôles de qualité](docs/QUALITY.md) et les [limites de sécurité](docs/SECURITY-DESIGN.md).
 La reprise d'un historique autonome 1.1.0 a été testée sur des copies ; son
-import dans une installation YunoHost complète reste à valider.
+import dans une installation YunoHost complète reste à valider. Voir le
+[plan de migration](docs/MIGRATION.md).
 
 ## English
 
