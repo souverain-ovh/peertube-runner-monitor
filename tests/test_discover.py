@@ -53,7 +53,8 @@ class DiscoveryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 discover.discover()
 
-    def test_manifest(self):
+    @patch.object(discover.socket, 'gethostname', return_value='test.home.arpa')
+    def test_manifest(self, hostname):
         configs = [
             {'unit': 'peertube_remote_runner__2.service', 'instance': 'https://video.example.net'},
             {'unit': 'peertube_remote_runner.service', 'instance': 'https://video.example.org'},
@@ -62,13 +63,22 @@ class DiscoveryTests(unittest.TestCase):
             discover.manifest(configs),
             {
                 'schema_version': 1,
+                'hostname': 'test.home.arpa',
                 'runners': [
                     {'id': 'peertube_remote_runner', 'instance': 'https://video.example.org'},
                     {'id': 'peertube_remote_runner__2', 'instance': 'https://video.example.net'},
                 ],
             },
         )
-        self.assertEqual(discover.manifest([])['runners'], [])
+        self.assertEqual(
+            discover.manifest([]),
+            {'schema_version': 1, 'hostname': 'test.home.arpa', 'runners': []},
+        )
+
+    def test_manifest_invalid_hostname(self):
+        with patch.object(discover.socket, 'gethostname', return_value='bad\nname'):
+            with self.assertRaises(ValueError):
+                discover.manifest([])
 
     def test_manifest_rejects_duplicate(self):
         config = {'unit': 'peertube_remote_runner.service', 'instance': 'https://video.example.org'}

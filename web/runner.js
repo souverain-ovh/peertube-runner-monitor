@@ -31,7 +31,8 @@
     failure = '';
   let runners = [],
     selected = '',
-    indexLoaded = false;
+    indexLoaded = false,
+    hostname = '';
   const label = (type) => tr(type);
   function applyLanguage() {
     const locale = { fr: 'fr-FR', en: 'en-GB', de: 'de-DE', it: 'it-IT', es: 'es-ES' }[lang];
@@ -404,7 +405,7 @@
     instance.textContent = base ? base.host : '—';
     if (base) instance.href = base.href;
     else instance.removeAttribute('href');
-    set('hostname', typeof data.hostname === 'string' && data.hostname ? data.hostname : '—');
+    set('hostname', hostname || data.hostname || '—');
     set(
       'history-since',
       date(data.history_since)
@@ -447,6 +448,14 @@
       index.runners.length > 1000
     )
       throw new Error('json');
+    if (
+      Object.hasOwn(index, 'hostname') &&
+      (typeof index.hostname !== 'string' ||
+        !shortString(index.hostname) ||
+        !index.hostname.length ||
+        /[^A-Za-z0-9._-]/.test(index.hostname))
+    )
+      throw new Error('json');
     const seen = new Set();
     for (const runner of index.runners) {
       if (
@@ -460,7 +469,7 @@
       if (!originURL(runner.instance)) throw new Error('json');
       seen.add(runner.id);
     }
-    return index.runners;
+    return index;
   }
   function clearDashboard() {
     data = null;
@@ -468,15 +477,17 @@
     $('dashboard').hidden = true;
     $('instance').removeAttribute('href');
     $('instance').textContent = '—';
-    set('hostname', '—');
+    set('hostname', hostname || '—');
     $('period').value = 'all';
     $('type').replaceChildren(new Option(tr('allTypes'), 'all'));
     for (const id of ['rows', 'chart', 'types']) $(id).replaceChildren();
     $('export').disabled = true;
   }
-  function updateIndex(next) {
+  function updateIndex(index) {
     const old = runners.find((r) => r.id === selected);
-    runners = next;
+    runners = index.runners;
+    hostname = index.hostname || '';
+    set('hostname', hostname || data?.hostname || '—');
     indexLoaded = true;
     if (!runners.some((r) => r.id === selected)) selected = runners[0]?.id || '';
     const current = runners.find((r) => r.id === selected);

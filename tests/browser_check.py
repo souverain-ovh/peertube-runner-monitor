@@ -29,7 +29,15 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
 
-    def load(payload, extra=None, empty=False, wrong=False, invalid=False, oversized=False):
+    def load(
+        payload,
+        extra=None,
+        empty=False,
+        wrong=False,
+        invalid=False,
+        oversized=False,
+        host="test.home.arpa",
+    ):
         page.goto('about:blank')
         page.set_content(
             re.sub(
@@ -45,6 +53,8 @@ with sync_playwright() as pw:
             'runners.json': {'schema_version': 1, 'runners': runners},
             f'runners/{first}/monitor.json': payload,
         }
+        if host is not None:
+            responses['runners.json']['hostname'] = host
         if extra is not None:
             responses[f'runners/{second}/monitor.json'] = payload if wrong else extra
         page.evaluate(
@@ -86,6 +96,7 @@ with sync_playwright() as pw:
         return contrast(foreground, backdrop)
 
     load(data)
+    assert page.locator('#hostname').text_content() == 'test.home.arpa'
     for fg, bg in [
         ('h1', '.shell'),
         ('.metric .muted', '.metric'),
@@ -165,6 +176,7 @@ with sync_playwright() as pw:
         "!document.getElementById('dashboard').hidden && document.getElementById('total').textContent==='0'"
     )
     assert page.locator('#instance').get_attribute('href') == 'https://video.example.net/'
+    assert page.locator('#hostname').text_content() == 'test.home.arpa'
     assert page.locator('#rows a').count() == 0
     page.select_option('#runner-select', first)
     page.wait_for_function(
@@ -188,8 +200,17 @@ with sync_playwright() as pw:
     load(data, oversized=True)
     assert not page.locator('#dashboard').is_visible()
     load(data, empty=True)
+    assert page.locator('#hostname').text_content() == 'test.home.arpa'
+    page.select_option('#language', 'en')
+    assert page.locator('#hostname').text_content() == 'test.home.arpa'
+    page.select_option('#language', 'fr')
     assert not page.locator('#dashboard').is_visible()
     assert not page.locator('#runner-choice').is_visible()
+    load(data, host=None)
+    assert page.locator('#hostname').text_content() == data['hostname']
+    for bad_host in ('<invalid>', 'test.home.arpa\n', '', 42):
+        load(data, empty=True, host=bad_host, invalid=True)
+        assert not page.locator('#dashboard').is_visible()
     assert not errors, errors
     browser.close()
 print(

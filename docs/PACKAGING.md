@@ -1,4 +1,4 @@
-# Paquet YunoHost — prototype local 2.0.0~ynh1
+# Paquet YunoHost — prototype local 2.0.0~ynh2
 
 Cible initiale : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1.
 Le paquet n'est pas publié, ni accepté dans le catalogue. Le dépôt contient
@@ -28,7 +28,9 @@ Utiliser exclusivement une VM de test, jamais le serveur de production.
 ## Cycle de vie (à éprouver)
 
 Install/upgrade : découverte en lecture seule, provisionnement, index public,
-collecte initiale, timers horaires. Un changement d'origine d'un runner est
+collecte initiale, timers horaires. L’index contient aussi le nom d’hôte
+local (même sans runner), relevé à chaque provisionnement. Une ancienne
+version de l’index sans nom d’hôte reste lisible par l’interface. Un changement d'origine d'un runner est
 refusé pour éviter de mélanger les historiques. Un runner retiré est masqué,
 son historique conservé. Pour l'instant la redécouverte a lieu à l'installation,
 à la mise à jour et à la restauration ; pas de bouton de redécouverte.

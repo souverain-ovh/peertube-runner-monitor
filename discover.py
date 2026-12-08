@@ -8,6 +8,7 @@ This command does not change any runner, configuration or systemd unit.
 import argparse
 import json
 import re
+import socket
 import subprocess
 import sys
 
@@ -57,7 +58,14 @@ def manifest(configs):
             raise ValueError('Duplicate runner identifier')
         seen.add(runner_id)
         runners.append({'id': runner_id, 'instance': config['instance']})
-    return {'schema_version': 1, 'runners': sorted(runners, key=lambda r: r['id'])}
+    hostname = socket.gethostname()
+    if not re.fullmatch(r'[A-Za-z0-9._-]{1,255}', hostname):
+        raise ValueError('Invalid local hostname')
+    return {
+        'schema_version': 1,
+        'hostname': hostname,
+        'runners': sorted(runners, key=lambda r: r['id']),
+    }
 
 
 def main():
