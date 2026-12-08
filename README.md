@@ -3,6 +3,8 @@
 **Version 2.0.0 — paquet YunoHost 2.0.0~ynh5.**
 Application indépendante, non référencée dans le catalogue officiel YunoHost.
 
+![PeerTube Runner Monitor dashboard](docs/screenshots/screenshot.png)
+
 Tableau de bord indépendant pour suivre les contributions des runners distants
 PeerTube installés sur un même serveur YunoHost. Il ne transcode aucune vidéo,
 ne crée aucun runner et ne pilote pas les services de transcodage.
