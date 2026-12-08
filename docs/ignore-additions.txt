@@ -1,0 +1,13 @@
+# Local monitor state and credentials
+state.json
+monitor.json
+collector.json
+collector.lock
+*.pem
+*.key
+id_ed25519*
+.env
+.env.*
+*.tar
+*.tar.gz
+*.sha256

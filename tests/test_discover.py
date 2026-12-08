@@ -1,0 +1,35 @@
+"""Discovery tests using fictitious systemd and YunoHost results."""
+import subprocess
+import unittest
+from unittest.mock import patch
+
+import discover
+
+
+class DiscoveryTests(unittest.TestCase):
+    def test_multiple_units(self):
+        units = ('peertube_remote_runner.service enabled enabled\n'
+                 'peertube_remote_runner__2.service disabled enabled\n'
+                 'unrelated.service enabled enabled\n')
+        with patch.object(discover.subprocess, 'run', side_effect=[
+            subprocess.CompletedProcess([], 0, stdout=units),
+            subprocess.CompletedProcess([], 0, stdout='https://video.example.org\n'),
+            subprocess.CompletedProcess([], 0, stdout='https://video.example.net\n'),
+        ]) as run:
+            configs = discover.discover()
+        self.assertEqual(len(configs), 2)
+        self.assertEqual(configs[1]['unit'], 'peertube_remote_runner__2.service')
+        self.assertEqual(configs[0]['instance'], 'https://video.example.org')
+        self.assertTrue(all(call.args[0][-1] == 'peertube_url' for call in run.call_args_list[1:]))
+
+    def test_no_runner(self):
+        with patch.object(discover.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, stdout='other.service enabled enabled\n')):
+            self.assertEqual(discover.discover(), [])
+
+    def test_reject_invalid_url(self):
+        with patch.object(discover.subprocess, 'run', side_effect=[
+            subprocess.CompletedProcess([], 0, stdout='peertube_remote_runner.service enabled enabled\n'),
+            subprocess.CompletedProcess([], 0, stdout='https://user:secret@example.org'),
+        ]):
+            with self.assertRaises(ValueError):
+                discover.discover()
