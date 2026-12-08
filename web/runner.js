@@ -12,9 +12,11 @@
     const saved = localStorage.getItem('peertube-monitor-language');
     if (Object.hasOwn(TRANSLATIONS, saved)) lang = saved;
   } catch (e) {}
+  const own = (obj, key) => (Object.hasOwn(obj, key) ? obj[key] : undefined);
   const tr = (key, vars = {}) =>
-    (TRANSLATIONS[lang][key] ?? TRANSLATIONS.fr[key] ?? key).replace(/\{(\w+)\}/g, (m, k) =>
-      String(vars[k] ?? m),
+    (own(TRANSLATIONS[lang], key) ?? own(TRANSLATIONS.fr, key) ?? key).replace(
+      /\{(\w+)\}/g,
+      (m, k) => String(own(vars, k) ?? m),
     );
   let fmt, fmtDay, fmtTime, integer, chartDate, chartTick;
   const keyFmt = new Intl.DateTimeFormat('en-CA', {
@@ -63,9 +65,16 @@
     if (data) render();
     else status();
   }
-  function instanceURL() {
+  function originURL(value) {
     try {
-      const u = new URL(data?.instance);
+      if (
+        typeof value !== 'string' ||
+        value.length > 2048 ||
+        /[\s\\?#%@]/u.test(value) ||
+        [...value].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)
+      )
+        return null;
+      const u = new URL(value);
       return ['https:', 'http:'].includes(u.protocol) &&
         !u.username &&
         !u.password &&
@@ -78,6 +87,7 @@
       return null;
     }
   }
+  const instanceURL = () => originURL(data?.instance);
   const date = (value) =>
     typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value) : null;
   const format = (value, formatter = fmt) => {
@@ -121,28 +131,89 @@
     if (tone) node.dataset.tone = tone;
     else delete node.dataset.tone;
   };
+  const uuid = (value) =>
+    typeof value === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
+  const jobType = (value) => typeof value === 'string' && /^[a-z0-9-]{1,80}$/.test(value);
+  const count = (value) => Number.isSafeInteger(value) && value >= 0;
+  const elapsed = (value) =>
+    value === null || (typeof value === 'number' && Number.isFinite(value) && value >= 0);
+  const optionalDate = (value) => value === null || !!date(value);
+  const shortString = (value) => typeof value === 'string' && value.length <= 255;
   function valid(d) {
     if (
       !d ||
       d.schema_version !== 1 ||
+      !originURL(d.instance) ||
       !date(d.collected_at) ||
+      !optionalDate(d.history_since) ||
+      !shortString(d.hostname) ||
       !d.service ||
       typeof d.service.running !== 'boolean' ||
       !d.totals ||
       !Array.isArray(d.jobs)
     )
       return false;
+    const t = d.totals,
+      service = d.service;
     if (
-      !Number.isSafeInteger(d.totals.finished_jobs) ||
-      d.totals.finished_jobs !== d.jobs.length ||
-      d.jobs.length > 100000 ||
-      !d.totals.by_type ||
-      typeof d.totals.by_type !== 'object' ||
-      Array.isArray(d.totals.by_type)
+      !shortString(service.active_state) ||
+      !shortString(service.sub_state) ||
+      ![null, 'connected', 'connect_error', 'disconnected', 'exit'].includes(
+        service.last_connection_event,
+      ) ||
+      !optionalDate(service.last_connection_event_at) ||
+      !optionalDate(service.last_successful_connection_at)
     )
       return false;
-    return d.jobs.every(
-      (j) => j && typeof j.id === 'string' && typeof j.type === 'string' && date(j.finished_at),
+    if (
+      !count(t.finished_jobs) ||
+      t.finished_jobs !== d.jobs.length ||
+      d.jobs.length > 100000 ||
+      !t.by_type ||
+      typeof t.by_type !== 'object' ||
+      Array.isArray(t.by_type) ||
+      !elapsed(t.duration_seconds)
+    )
+      return false;
+    if (
+      ![t.jobs_with_duration, t.jobs_with_video_id, t.distinct_video_ids_observed].every(
+        (n) => count(n) && n <= t.finished_jobs,
+      )
+    )
+      return false;
+    const ids = new Set(),
+      types = new Map(),
+      videos = new Set();
+    let withDuration = 0,
+      withVideo = 0;
+    for (const j of d.jobs) {
+      if (
+        !j ||
+        !uuid(j.id) ||
+        ids.has(j.id) ||
+        !jobType(j.type) ||
+        !date(j.finished_at) ||
+        !optionalDate(j.started_at) ||
+        !elapsed(j.duration_seconds) ||
+        !(j.video_id === null || uuid(j.video_id))
+      )
+        return false;
+      ids.add(j.id);
+      types.set(j.type, (types.get(j.type) || 0) + 1);
+      if (j.duration_seconds !== null) withDuration++;
+      if (j.video_id !== null) {
+        withVideo++;
+        videos.add(j.video_id);
+      }
+    }
+    const entries = Object.entries(t.by_type);
+    return (
+      entries.length === types.size &&
+      entries.length <= 1000 &&
+      entries.every(([key, n]) => types.get(key) === n) &&
+      withDuration === t.jobs_with_duration &&
+      withVideo === t.jobs_with_video_id &&
+      videos.size === t.distinct_video_ids_observed
     );
   }
   function status() {
@@ -381,26 +452,12 @@
       if (
         !runner ||
         typeof runner.id !== 'string' ||
-        !/^peertube_remote_runner(?:__\d+)?$/.test(runner.id) ||
+        !/^peertube_remote_runner(?:__[0-9]{1,10})?$/.test(runner.id) ||
         seen.has(runner.id) ||
         typeof runner.instance !== 'string'
       )
         throw new Error('json');
-      let url;
-      try {
-        url = new URL(runner.instance);
-      } catch {
-        throw new Error('json');
-      }
-      if (
-        !['http:', 'https:'].includes(url.protocol) ||
-        url.username ||
-        url.password ||
-        url.pathname !== '/' ||
-        url.search ||
-        url.hash
-      )
-        throw new Error('json');
+      if (!originURL(runner.instance)) throw new Error('json');
       seen.add(runner.id);
     }
     return index.runners;
@@ -432,13 +489,41 @@
     return current;
   }
   async function fetchJSON(path) {
+    const limit = path === 'runners.json' ? 1024 * 1024 : 64 * 1024 * 1024;
     const response = await fetch(path, {
       cache: 'no-store',
       credentials: 'same-origin',
+      mode: 'same-origin',
+      redirect: 'error',
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
+    if (
+      !/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type') || '') ||
+      !response.body ||
+      Number(response.headers.get('content-length')) > limit
+    )
+      throw new Error('json');
+    const reader = response.body.getReader(),
+      decoder = new TextDecoder('utf-8', { fatal: true });
+    let size = 0;
+    const chunks = [];
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > limit) throw new Error('json');
+        chunks.push(decoder.decode(value, { stream: true }));
+      }
+      chunks.push(decoder.decode());
+      return JSON.parse(chunks.join(''));
+    } catch {
+      await reader.cancel().catch(() => {});
+      throw new Error('json');
+    } finally {
+      reader.releaseLock();
+    }
   }
   async function refresh() {
     if (busy) return;

@@ -41,9 +41,19 @@ def load_json(path):
 
 def validate_config(config):
     unit = config['unit']
-    instance = config['instance'].rstrip('/')
+    raw = config['instance']
+    if (
+        not isinstance(raw, str)
+        or len(raw) > 2048
+        or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in raw)
+        or any(c in raw for c in ('\\', '?', '#', '%', '@'))
+    ):
+        raise ValueError('Invalid instance origin')
+    instance = raw.rstrip('/')
     url = urlsplit(instance)
-    if not re.fullmatch(r'peertube_remote_runner(?:__\d+)?\.service', unit):
+    if not isinstance(unit, str) or not re.fullmatch(
+        r'peertube_remote_runner(?:__[0-9]{1,10})?\.service', unit
+    ):
         raise ValueError('Unsupported systemd unit')
     if (
         url.scheme not in ('http', 'https')
@@ -69,7 +79,7 @@ def parse(row, instance):
     prefix = re.escape(instance)
     job = re.search(
         r'\[' + prefix + r'\] (Processing|Finished processing) job of type '
-        r'([a-z0-9-]+): (' + UUID + r')\b',
+        r'([a-z0-9-]{1,80}): (' + UUID + r')\b',
         msg,
         re.I,
     )
@@ -250,7 +260,7 @@ def journal_events(unit, instance, since, until):
                 yield event
 
 
-def collect(directory, config):
+def collect(directory, config, public=None):
     config = validate_config(config)
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (directory / 'collector.lock').open('a') as lock:
@@ -308,6 +318,8 @@ def collect(directory, config):
             },
         )
         atomic_json(output, data)
+        if public is not None:
+            atomic_json(public / 'monitor.json', data, mode=0o640)
         return data
 
 
@@ -327,9 +339,11 @@ def main():
             or public in private.parents
         ):
             parser.error('Public and private data directories must be separate')
-    data = collect(args.state_dir, load_json(args.config))
-    if args.publish_dir is not None:
-        atomic_json(public / 'monitor.json', data, mode=0o640)
+    data = collect(
+        args.state_dir,
+        load_json(args.config),
+        public=public if args.publish_dir is not None else None,
+    )
     print(json.dumps({'running': data['service']['running'], **data['totals']}, indent=2))
 
 

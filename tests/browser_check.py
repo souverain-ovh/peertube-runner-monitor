@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
 
-    def load(payload, extra=None, empty=False, wrong=False):
+    def load(payload, extra=None, empty=False, wrong=False, invalid=False, oversized=False):
         page.goto('about:blank')
         page.set_content(
             re.sub(
@@ -48,13 +48,19 @@ with sync_playwright() as pw:
         if extra is not None:
             responses[f'runners/{second}/monitor.json'] = payload if wrong else extra
         page.evaluate(
-            '(d)=>{window.fetch=async(path)=>({ok:Object.hasOwn(d,path),status:404,json:async()=>d[path]})}',
-            responses,
+            """({d, oversized})=>{window.fetch=async(path, options)=>{
+            if (options.redirect !== 'error' || options.mode !== 'same-origin') throw Error('unsafe fetch');
+            if (oversized && path === 'runners.json') return new Response(' '.repeat(1024*1024+1), {headers:{'content-type':'application/json'}});
+            return Object.hasOwn(d,path) ? new Response(JSON.stringify(d[path]), {headers:{'content-type':'application/json'}}) : new Response('', {status:404});
+        }}""",
+            {'d': responses, 'oversized': oversized},
         )
         page.add_style_tag(content=(WEB / 'runner.css').read_text())
         page.add_script_tag(content=(WEB / 'i18n.js').read_text())
         page.add_script_tag(content=(WEB / 'runner.js').read_text())
-        if empty:
+        if invalid or oversized:
+            page.wait_for_function("document.getElementById('notice').dataset.tone==='bad'")
+        elif empty:
             page.wait_for_function(
                 "document.getElementById('notice').textContent===TRANSLATIONS[document.documentElement.lang].noRunner"
             )
@@ -114,8 +120,16 @@ with sync_playwright() as pw:
     assert not page.locator('a[href*="utm_"]').count()
     page.select_option('#language', 'fr')
     many = copy.deepcopy(data)
-    many['jobs'] = [dict(data['jobs'][0], id=str(i)) for i in range(21)]
-    many['totals']['finished_jobs'] = 21
+    many['jobs'] = [
+        dict(data['jobs'][0], id=f'00000000-0000-0000-0000-{i:012x}') for i in range(21)
+    ]
+    many['totals'].update(
+        finished_jobs=21,
+        by_type={data['jobs'][0]['type']: 21},
+        jobs_with_duration=21,
+        jobs_with_video_id=21,
+        duration_seconds=63,
+    )
     load(many)
     page.locator('#next').focus()
     page.keyboard.press('Enter')
@@ -162,6 +176,17 @@ with sync_playwright() as pw:
     page.wait_for_function("document.getElementById('notice').dataset.tone==='bad'")
     assert not page.locator('#dashboard').is_visible()
     assert page.locator('#rows a').count() == 0
+    constructor = copy.deepcopy(data)
+    constructor['jobs'][0]['type'] = 'constructor'
+    constructor['totals']['by_type'] = {'constructor': 1}
+    load(constructor)
+    assert page.locator('#rows td').nth(1).text_content() == 'constructor'
+    malformed = copy.deepcopy(data)
+    malformed['jobs'][0]['video_id'] = '<img src=x onerror=alert(1)>'
+    load(malformed, invalid=True)
+    assert not page.locator('#dashboard').is_visible()
+    load(data, oversized=True)
+    assert not page.locator('#dashboard').is_visible()
     load(data, empty=True)
     assert not page.locator('#dashboard').is_visible()
     assert not page.locator('#runner-choice').is_visible()

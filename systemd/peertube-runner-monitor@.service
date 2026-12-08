@@ -11,6 +11,8 @@ UMask=0077
 Environment=PYTHONDONTWRITEBYTECODE=1
 ExecStart=/usr/bin/python3 /opt/peertube-runner-monitor/collector.py --config /etc/peertube-runner-monitor/%i.json --state-dir /var/lib/peertube-runner-monitor/%i --publish-dir /var/lib/peertube-runner-monitor-public/%i
 TimeoutStartSec=120
+# Bound each temporary journal spool and each generated file.
+LimitFSIZE=64M
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 AmbientCapabilities=

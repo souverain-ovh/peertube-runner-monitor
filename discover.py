@@ -13,7 +13,7 @@ import sys
 
 from collector import validate_config
 
-UNIT = re.compile(r'peertube_remote_runner(?:__\d+)?\.service')
+UNIT = re.compile(r'peertube_remote_runner(?:__[0-9]{1,10})?\.service')
 
 
 def discover():

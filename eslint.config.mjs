@@ -9,6 +9,7 @@ export default [
       globals: {
         AbortSignal: 'readonly',
         Blob: 'readonly',
+        TextDecoder: 'readonly',
         document: 'readonly',
         localStorage: 'readonly',
         Option: 'readonly',
