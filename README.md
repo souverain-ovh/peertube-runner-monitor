@@ -26,8 +26,18 @@ son historique privé est conservé.
 
 ## Installation et documentation
 
-Ce depot contient le code applicatif.
-Le paquet YunoHost est maintenu separement.
+Ce dépôt contient uniquement le code applicatif.
+
+Le paquet YunoHost est maintenu séparément :
+
+- Codeberg : https://codeberg.org/souverain/peertube_runner_monitor_ynh
+- GitHub : https://github.com/souverain-ovh/peertube_runner_monitor_ynh
+
+Pour installer ou mettre à jour le Monitor sous YunoHost,
+consulter le README du nouveau paquet.
+
+La branche `legacy-ynh5` conserve le paquet historique.
+Une sauvegarde complète est recommandée avant toute migration.
 
 Voir [VALIDATION.md](docs/VALIDATION.md).
 
