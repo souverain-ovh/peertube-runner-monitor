@@ -1,7 +1,0 @@
-#!/bin/bash
-source "$(dirname -- "${BASH_SOURCE[0]}")/_common.sh" || exit 1
-source /usr/share/yunohost/helpers
-prm_assert_paths || exit 1
-ynh_backup "$install_dir"
-ynh_backup "$data_dir"
-# Units and nginx configuration are regenerated from packaged templates at restore.

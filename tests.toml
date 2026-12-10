@@ -1,7 +1,0 @@
-#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/tests.v1.schema.json
-test_format = 1.0
-
-[default]
-# Non-root paths are intentionally required; change_url is not implemented.
-# Retain the subpath installation, same-version upgrade and backup/restore tests.
-exclude = ["install.root", "change_url"]

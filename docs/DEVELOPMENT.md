@@ -2,7 +2,7 @@
 
 ## Scope
 
-Version 2.0.0, extracted from the tested 1.1.0 core and packaged for YunoHost (2.0.0~ynh5).
+Application version 2.0.0. YunoHost packaging is maintained separately.
 No two-server migration scripts, personal hostnames, tokens, private keys or
 production data are included. The existing production installation is unchanged.
 
@@ -49,7 +49,7 @@ third-party licenses.
 
 ## Multi-runner interface
 
-The privileged lifecycle scripts use `provision_runners.py` and discovery to
+The separate YunoHost package uses `provision_runners.py` and discovery to
 generate `runners.json` atomically, owned by root and readable by Nginx. Each entry contains only the validated local service
 identifier (without `.service`) and instance origin. No tokens or raw logs.
 The web application reads `runners.json` and `runners/<id>/monitor.json` from

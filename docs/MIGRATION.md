@@ -1,3 +1,5 @@
+> Document historique antérieur à la séparation du code applicatif et du paquet YunoHost.
+
 # Migration depuis le moniteur autonome 1.1.0
 
 Procédure pour la version 2.0.0 (paquet 2.0.0~ynh5). La compatibilité des

@@ -1,3 +1,5 @@
+> **Documentation historique :** architecture du paquet avant la séparation des dépôts. Ces informations sont conservées comme référence.
+
 # Paquet YunoHost — 2.0.0~ynh5
 
 Cible initiale : YunoHost 12.1.38 ou ultérieur sur Debian 12, helpers 2.1.

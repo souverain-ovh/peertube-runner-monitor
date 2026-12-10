@@ -1,3 +1,5 @@
+> Document historique antérieur à la séparation du code applicatif et du paquet YunoHost.
+
 # Validation de la version 2.0.0 / paquet 2.0.0~ynh5
 
 État au 8 décembre 2026. Ce bilan distingue les essais effectués et les limites
