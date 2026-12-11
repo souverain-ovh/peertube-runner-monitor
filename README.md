@@ -2,6 +2,8 @@
 
 [![Woodpecker CI](https://ci.codeberg.org/api/badges/18550/status.svg?branch=main)](https://ci.codeberg.org/repos/18550)
 
+* For [English](#english)
+
 **Version applicative 2.0.0.**
 
 Le code source et le paquet YunoHost sont désormais séparés. Le paquet est maintenu dans le dépôt peertube_runner_monitor_ynh.
