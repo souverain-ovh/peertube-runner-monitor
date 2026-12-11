@@ -480,7 +480,9 @@
       if (
         !runner ||
         typeof runner.id !== 'string' ||
-        !/^peertube_remote_runner(?:__[0-9]{1,10})?$/.test(runner.id) ||
+        !/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(runner.id) ||
+        (runner.id.startsWith('peertube_remote_runner__') &&
+          !/^peertube_remote_runner__[0-9]{1,10}$/.test(runner.id)) ||
         seen.has(runner.id) ||
         typeof runner.instance !== 'string'
       )

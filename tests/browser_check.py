@@ -37,6 +37,8 @@ with sync_playwright() as pw:
         invalid=False,
         oversized=False,
         host="test.home.arpa",
+        first_id=first,
+        second_id=second,
     ):
         page.goto('about:blank')
         page.set_content(
@@ -46,19 +48,20 @@ with sync_playwright() as pw:
                 (WEB / 'index.html').read_text(),
             )
         )
-        runners = [] if empty else [{'id': first, 'instance': payload['instance']}]
+        runners = [] if empty else [{'id': first_id, 'instance': payload['instance']}]
         if extra is not None:
-            runners.append({'id': second, 'instance': extra['instance']})
+            runners.append({'id': second_id, 'instance': extra['instance']})
         responses = {
             'runners.json': {'schema_version': 1, 'runners': runners},
-            f'runners/{first}/monitor.json': payload,
+            f'runners/{first_id}/monitor.json': payload,
         }
         if host is not None:
             responses['runners.json']['hostname'] = host
         if extra is not None:
-            responses[f'runners/{second}/monitor.json'] = payload if wrong else extra
+            responses[f'runners/{second_id}/monitor.json'] = payload if wrong else extra
         page.evaluate(
-            """({d, oversized})=>{window.fetch=async(path, options)=>{
+            """({d, oversized})=>{window.__prmTestRequests=[];window.fetch=async(path, options)=>{
+            window.__prmTestRequests.push(path);
             if (options.redirect !== 'error' || options.mode !== 'same-origin') throw Error('unsafe fetch');
             if (oversized && path === 'runners.json') return new Response(' '.repeat(1024*1024+1), {headers:{'content-type':'application/json'}});
             return Object.hasOwn(d,path) ? new Response(JSON.stringify(d[path]), {headers:{'content-type':'application/json'}}) : new Response('', {status:404});
@@ -206,6 +209,35 @@ with sync_playwright() as pw:
     page.wait_for_function("document.getElementById('notice').dataset.tone==='bad'")
     assert not page.locator('#dashboard').is_visible()
     assert page.locator('#rows a').count() == 0
+    custom_id = 'peertube-runner'
+    custom = copy.deepcopy(other)
+    custom['unit'] = custom_id + '.service'
+
+    load(data, custom, second_id=custom_id)
+    page.select_option('#runner-select', custom_id)
+    page.wait_for_function(
+        "!document.getElementById('dashboard').hidden && "
+        "document.getElementById('total').textContent==='0'"
+    )
+    assert page.locator('#instance').get_attribute('href') == 'https://video.example.net/'
+    assert f'runners/{custom_id}/monitor.json' in page.evaluate('window.__prmTestRequests')
+
+    for invalid_id in (
+        '../runner',
+        '/runner',
+        '-runner',
+        'runner@instance',
+        'runner%20',
+        'runner.name',
+        'runner\\name',
+        'runner\\n',
+        'peertube_remote_runner__12345678901',
+        'r' * 129,
+    ):
+        load(data, first_id=invalid_id, invalid=True)
+        assert not page.locator('#dashboard').is_visible()
+        assert page.evaluate('window.__prmTestRequests') == ['runners.json']
+
     constructor = copy.deepcopy(data)
     constructor['jobs'][0]['type'] = 'constructor'
     constructor['totals']['by_type'] = {'constructor': 1}

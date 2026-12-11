@@ -52,9 +52,13 @@ def validate_config(config):
     instance = raw.rstrip('/')
     url = urlsplit(instance)
     if not isinstance(unit, str) or not re.fullmatch(
-        r'peertube_remote_runner(?:__[0-9]{1,10})?\.service', unit
+        r'[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.service', unit
     ):
         raise ValueError('Unsupported systemd unit')
+    if unit.startswith('peertube_remote_runner__') and not re.fullmatch(
+        r'peertube_remote_runner__[0-9]{1,10}\.service', unit
+    ):
+        raise ValueError('Unsupported YunoHost runner unit')
     if (
         url.scheme not in ('http', 'https')
         or not url.hostname
