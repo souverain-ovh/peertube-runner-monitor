@@ -1,3 +1,10 @@
+> **Document historique — conception initiale.**
+>
+> Pour une installation autonome actuelle, consulter
+> [INSTALLATION.md](../INSTALLATION.md).
+> Les essais et leurs limites sont documentes dans
+> [VALIDATION-2.1.0.md](VALIDATION-2.1.0.md).
+
 # Modèle de sécurité Linux — conception initiale
 
 Ce document décrit le socle historique autonome, pas les chemins du paquet
